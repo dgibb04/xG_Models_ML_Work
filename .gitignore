@@ -1,0 +1,17 @@
+# Environments
+.venv/
+venv/
+__pycache__/
+*.pyc
+
+# Data (re-create with 01_Code/download_data.py; MoneyPuck data is not ours to redistribute)
+02_Data/
+
+# Large prediction files (keep metrics + figures in Git)
+03_Results/predictions/*.csv
+03_Results/predictions/*.parquet
+
+# Notebooks / editors / OS
+.ipynb_checkpoints/
+.vscode/
+.DS_Store
