@@ -1,0 +1,5 @@
+model,n_shots,auc,log_loss,brier,xg_per_goal,parameters,selected
+logistic_geometry,111054,0.70903303,0.23248827,0.06180643,1.02711595,"{""C"": 0.001}",True
+logistic_geometry,111054,0.70883160,0.23265652,0.06190543,1.03243802,"{""C"": 0.01}",False
+logistic_geometry,111054,0.70881348,0.23269704,0.06192034,1.03304371,"{""C"": 0.1}",False
+logistic_geometry,111054,0.70881460,0.23270140,0.06192190,1.03310516,"{""C"": 1}",False

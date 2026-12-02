@@ -4,6 +4,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 
 RAW_DIR = ROOT / "02_Data" / "raw" / "moneypuck"
+HISTORICAL_STEM = "shots_2021-2025"
+TEST_STEM = "shots_2026"
+TEST_SNAPSHOT_DATE = "2026-11-24"
 PROCESSED_DIR = ROOT / "02_Data" / "processed"
 PRED_DIR = ROOT / "03_Results" / "predictions"
 METRICS_DIR = ROOT / "03_Results" / "metrics"

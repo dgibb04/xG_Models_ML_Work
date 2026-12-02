@@ -1,0 +1,6 @@
+model,n_shots,auc,log_loss,brier,xg_per_goal,parameters,selected
+gaussian_nb,111054,0.68769280,1.10757613,0.23272736,4.74476916,"{""var_smoothing"": 0.0001}",False
+gaussian_nb,111054,0.68755306,0.74811589,0.13731285,2.32912163,"{""var_smoothing"": 0.01}",False
+gaussian_nb,111054,0.68641034,0.63222863,0.11116246,1.50978638,"{""var_smoothing"": 0.1}",False
+gaussian_nb,111054,0.68384784,0.42148043,0.07920388,0.57711257,"{""var_smoothing"": 1}",False
+gaussian_nb,111054,0.68696625,0.25823109,0.06452639,0.49236354,"{""var_smoothing"": 10}",True

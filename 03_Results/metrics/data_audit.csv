@@ -1,0 +1,3 @@
+split,seasons,games,shots,goals,goal_rate,raw,playoff,empty_net,score_transitions_checked,score_transition_mismatches,score_mismatches_after_goal,coordinate_distance_mismatches,coordinate_angle_mismatches,rebound_flag_mismatches,rush_flags_after_4s,unusual_skater_counts,shifts_at_least_180s,missing_shot_type,missing_previous_event,unseen_shotType,unseen_lastEventCategory
+train,2023/2024,2624,225258,15022,0.06668798,242342,15407,1677,224311,21,0,0,0,0,0,2,167,1982,0,0,0
+val,2025,1312,111054,7608,0.06850721,119271,7260,957,110699,6,0,0,0,0,0,0,86,1163,0,0,0

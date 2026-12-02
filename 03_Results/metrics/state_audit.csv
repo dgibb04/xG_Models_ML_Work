@@ -1,0 +1,91 @@
+split,dimension,state,shots,goals,goal_rate
+train,manpower,advantage,36792,3520,0.09567297
+train,manpower,disadvantage,5248,390,0.07431402
+train,manpower,even,183218,11112,0.06064906
+train,manpower and score,advantage / leading 1,5337,550,0.10305415
+train,manpower and score,advantage / leading 2+,4482,479,0.10687193
+train,manpower and score,advantage / tied,10538,1036,0.09831087
+train,manpower and score,advantage / trailing 1,8047,745,0.09258109
+train,manpower and score,advantage / trailing 2+,8388,710,0.08464473
+train,manpower and score,disadvantage / leading 1,979,69,0.07048008
+train,manpower and score,disadvantage / leading 2+,844,63,0.07464455
+train,manpower and score,disadvantage / tied,1645,148,0.08996960
+train,manpower and score,disadvantage / trailing 1,933,62,0.06645230
+train,manpower and score,disadvantage / trailing 2+,847,48,0.05667060
+train,manpower and score,even / leading 1,30363,1965,0.06471693
+train,manpower and score,even / leading 2+,24381,1619,0.06640417
+train,manpower and score,even / tied,65944,4028,0.06108213
+train,manpower and score,even / trailing 1,33726,1951,0.05784854
+train,manpower and score,even / trailing 2+,28804,1549,0.05377725
+train,period,1,73226,4619,0.06307869
+train,period,2,77604,5364,0.06912015
+train,period,3,71756,4658,0.06491443
+train,period,4,2672,381,0.14258982
+train,rebound,0,208321,13023,0.06251410
+train,rebound,1,16937,1999,0.11802562
+train,rush,0,225088,15016,0.06671169
+train,rush,1,170,6,0.03529412
+train,score,leading 1,36679,2584,0.07044903
+train,score,leading 2+,29707,2161,0.07274380
+train,score,tied,78127,5212,0.06671189
+train,score,trailing 1,42706,2758,0.06458109
+train,score,trailing 2+,38039,2307,0.06064828
+train,skaters,3v3,2228,319,0.14317774
+train,skaters,3v4,28,1,0.03571429
+train,skaters,3v5,21,0,0.00000000
+train,skaters,4v3,573,87,0.15183246
+train,skaters,4v4,2463,206,0.08363784
+train,skaters,4v5,5179,386,0.07453176
+train,skaters,4v6,1,0,0.00000000
+train,skaters,5v3,925,142,0.15351351
+train,skaters,5v4,29976,2893,0.09651054
+train,skaters,5v5,178526,10587,0.05930229
+train,skaters,5v6,19,3,0.15789474
+train,skaters,6v3,5,0,0.00000000
+train,skaters,6v4,637,60,0.09419152
+train,skaters,6v5,4674,338,0.07231493
+train,skaters,6v6,1,0,0.00000000
+train,skaters,7v5,2,0,0.00000000
+val,manpower,advantage,18492,1758,0.09506814
+val,manpower,disadvantage,2488,176,0.07073955
+val,manpower,even,90074,5674,0.06299265
+val,manpower and score,advantage / leading 1,2544,256,0.10062893
+val,manpower and score,advantage / leading 2+,2030,214,0.10541872
+val,manpower and score,advantage / tied,5636,543,0.09634493
+val,manpower and score,advantage / trailing 1,4326,379,0.08760980
+val,manpower and score,advantage / trailing 2+,3956,366,0.09251769
+val,manpower and score,disadvantage / leading 1,494,37,0.07489879
+val,manpower and score,disadvantage / leading 2+,361,25,0.06925208
+val,manpower and score,disadvantage / tied,872,48,0.05504587
+val,manpower and score,disadvantage / trailing 1,409,34,0.08312958
+val,manpower and score,disadvantage / trailing 2+,352,32,0.09090909
+val,manpower and score,even / leading 1,15122,986,0.06520302
+val,manpower and score,even / leading 2+,11232,799,0.07113604
+val,manpower and score,even / tied,33225,2046,0.06158014
+val,manpower and score,even / trailing 1,16990,1035,0.06091819
+val,manpower and score,even / trailing 2+,13505,808,0.05982969
+val,period,1,35826,2303,0.06428292
+val,period,2,38492,2736,0.07107970
+val,period,3,35064,2364,0.06741958
+val,period,4,1672,205,0.12260766
+val,rebound,0,102046,6613,0.06480411
+val,rebound,1,9008,995,0.11045737
+val,rush,0,110990,7602,0.06849266
+val,rush,1,64,6,0.09375000
+val,score,leading 1,18160,1279,0.07042952
+val,score,leading 2+,13623,1038,0.07619467
+val,score,tied,39733,2637,0.06636801
+val,score,trailing 1,21725,1448,0.06665132
+val,score,trailing 2+,17813,1206,0.06770336
+val,skaters,3v3,1350,176,0.13037037
+val,skaters,3v4,20,1,0.05000000
+val,skaters,3v5,10,0,0.00000000
+val,skaters,4v3,341,32,0.09384164
+val,skaters,4v4,1229,84,0.06834825
+val,skaters,4v5,2450,174,0.07102041
+val,skaters,5v3,538,88,0.16356877
+val,skaters,5v4,15003,1440,0.09598080
+val,skaters,5v5,87495,5414,0.06187782
+val,skaters,5v6,8,1,0.12500000
+val,skaters,6v4,287,20,0.06968641
+val,skaters,6v5,2323,178,0.07662505

@@ -1,0 +1,52 @@
+# xG project checklist
+
+**Ready for review before the push.** The three baselines and the initial RBF SVM are in the active comparison. The next modeling task is to agree on the SVM follow-up and review its results before starting another model.
+
+## Completed
+
+- [x] Prepare one historical MoneyPuck dataset and audit the shot filters, goal labels, geometry, and game states. Training contains **225,258 shots** from 2023–24 and 2024–25. Validation contains **111,054 shots** from 2025–26. [Data audit](03_Results/metrics/data_audit.csv)
+- [x] Fit the distance-and-angle and full-feature logistic baselines and Gaussian Naive Bayes. Test L1 versus L2 for geometry logistic and keep L2 at `C=0.001`. Full-feature logistic is the main reference at **0.2260 log loss** and **0.7438 ROC AUC**. [Baseline tuning decisions](README.md#baseline-tuning-decisions)
+- [x] Run the nine equally weighted RBF SVM trials with Platt calibration and document the research and choices. The best initial setting, `C=4` and `gamma=0.125`, reached **0.2453 log loss** and **0.6110 ROC AUC**. [SVM methods and results](README.md#rbf-svm-with-platt-calibration)
+- [x] Compare the models on the same validation shots. Save the overall and per-state metrics, ROC curves, and calibration curves. [Validation comparison](03_Results/metrics/validation_comparison.csv) · [State results](03_Results/metrics/validation_by_state.csv) · [ROC curves](03_Results/figures/validation_roc.png) · [Calibration curves](03_Results/figures/validation_calibration.png)
+
+## Shared data and EDA for every model
+
+- [x] Use [`prepare_data.py`](01_Code/01_data_prep/prepare_data.py) as the single entry point for raw historical data. The shared rules keep regular-season unblocked attempts (`SHOT`, `MISS`, `GOAL`) and exclude empty-net shots. The prep script checks shot keys and target labels, derives shooter-relative score and skater counts, and fits the categorical vocabulary on training only. Missing or unseen categories map to `UNKNOWN`. [Feature definitions](xg_utils/features.py)
+- [x] Use the same EDA from that run to describe each model's input population. The data audit records counts before and after filtering, missing values, and feature checks. The state audit describes shot counts and goal rates by game state. The numeric audit summarizes retained feature distributions. [Data audit](03_Results/metrics/data_audit.csv) · [State audit](03_Results/metrics/state_audit.csv) · [Numeric audit](03_Results/metrics/numeric_audit.csv)
+- [x] Use the shared split loader in the active trainers and comparison script. The two-feature logistic baseline selects distance and angle from the same cohort. Full-feature logistic, Gaussian Naive Bayes, and the SVM use the same feature manifest. The SVM takes fitting and calibration samples only after the shared filtering, and all four models score the same validation shot keys. [Shared data loader](xg_utils/data.py)
+- [ ] For each new model, load the prepared splits, fit any additional transforms on its training rows, and record any feature ablation or training subsample. Save one prediction per validation shot using `shotID, game_id, season, pred`. If the shared filters change, rerun preparation and every affected model before comparing results.
+
+## Remaining work and owners
+
+Model leads follow the project guide. Agree on the order of the later models and split the shared tasks when we reach them.
+
+- [ ] **Push this portion · David** — Review the staged files and push the current code, Markdown, aggregate metrics, and figures. Raw and processed data, per-shot predictions, and the local archive are Git-ignored.
+- [ ] **SVM follow-up · David**
+    - [ ] Fit full-feature logistic regression on the same 20,000 fitting shots as the RBF SVM. This checks how much of the gap could come from the training sample size.
+    - [ ] Run one linear SVM and one degree-2 polynomial SVM on those same 20,000 shots. Use the same 5,000-shot Platt calibration sample and compare both against the existing RBF result.
+    - [ ] Compare log loss, ROC AUC, calibration, and runtime. Score every candidate on the same 111,054 validation shots.
+    - [ ] If the linear SVM is competitive, test it on all available fitting games while keeping the calibration games held out. The exact RBF SVM used a subsample because its fitting cost scales at least quadratically with shot count.
+    - [ ] Review the matched results before deciding whether to expand the RBF `C` / gamma grid, test balanced class weights, or move on.
+- [ ] **Random forest · Diya**
+    - Initial tuning: first grid over number of trees, max depth, and min samples per leaf.
+    - Second run: narrow the grid around the best settings.
+    - Other considerations: class weights, feature importance plot, calibration check.
+- [ ] **Gradient boosting · Diya**
+    - Initial tuning: first grid over learning rate, number of trees, and max depth.
+    - Second run: refine around the best settings; add early stopping on validation loss.
+    - Other considerations: subsampling rate, feature importance, calibration check.
+- [ ] **MLP · David**
+    - Initial setup: choose architecture (layers, units), activation, and early-stopping rule.
+    - Hyperparameter tuning: learning rate, L2 / dropout strength, batch size.
+    - Second run: refine around the best settings.
+    - Other considerations: feature scaling, training/validation loss curves, calibration check.
+- [ ] **Final holdout and MoneyPuck comparison · Shared**
+    - Confirm the 2026–27 snapshot date and freeze the file.
+    - Once all model choices are locked, score every model and MoneyPuck `xGoal` once on the same test shots.
+- [ ] **Stacking and disagreement analysis · Shared**
+    - Setup: decide which predictions train the stacker (validation-season predictions).
+    - Runs: simple average → weighted logistic stacker → context-aware stacker; compare each against the best single model.
+    - Analysis: identify and document the shot types where models disagree, and which side is more often right.
+- [ ] **Report and presentation · Shared**
+    - Assign sections to each person.
+    - Build from the final tables, plots, research sources, and limitations.
