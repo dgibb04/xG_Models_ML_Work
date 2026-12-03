@@ -27,6 +27,7 @@ FLAG_RULES = {
     "fit_auc_gap_over_0.05": "fitting-shot AUC exceeds held-out AUC by more than 0.05",
     "platt_slope_reversed": "the Platt sigmoid gives higher margins a lower goal probability",
     "no_better_than_constant": "log loss is no better than predicting the training goal rate for every shot",
+    "did_not_converge": "the solver stopped at its iteration limit in at least one fold, so the fit is incomplete",
 }
 
 
@@ -116,6 +117,7 @@ def review_flags(row):
         "fit_auc_gap_over_0.05": value("fit_minus_oof_auc") > 0.05,
         "platt_slope_reversed": value("platt_a_max") > 0,
         "no_better_than_constant": value("log_loss_skill") <= 0,
+        "did_not_converge": value("folds_not_converged") > 0,
     }
     return ";".join(name for name, hit in checks.items() if hit is True or hit is np.True_)
 
@@ -202,6 +204,10 @@ def cv_tracking_table(development, scores, folds):
         for name in ("fit_seconds", "calibration_seconds"):
             if name in oof_fold:
                 row[f"mean_{name}_per_fold"] = float(oof_fold[name].mean())
+        if "converged" in oof_fold:
+            row["folds_not_converged"] = int((~oof_fold["converged"].astype(bool)).sum())
+        if "solver_iterations" in oof_fold:
+            row["max_solver_iterations"] = int(oof_fold["solver_iterations"].max())
         if "platt_a" in oof_fold:
             row["platt_a_max"] = float(oof_fold["platt_a"].max())
         if "share_positive_margin" in oof_fold:
@@ -224,3 +230,49 @@ def join_segment_columns(keys_and_scores, development):
     if not joined["_merge"].eq("both").all():
         raise ValueError("Some scored shots are missing from the development cohort.")
     return joined.drop(columns="_merge")
+
+
+def paired_cv_comparison(challenger, reference):
+    """Compare two candidates scored on the same out-of-fold shots with the same folds.
+
+    Each argument is (label, oof rows with KEYS, TARGET, fold and pred). Returns per-fold
+    log-loss differences (challenger minus reference) and one summary row. The summary applies
+    the protocol's improvement rule: a lower log loss in at least four of five folds and a
+    95% paired game-resampling interval entirely below zero.
+    """
+    from xg_utils.metrics import paired_game_intervals
+
+    (name_a, rows_a), (name_b, rows_b) = challenger, reference
+    merged = rows_a[KEYS + [TARGET, "fold", "pred"]].merge(
+        rows_b[KEYS + [TARGET, "fold", "pred"]], on=KEYS, suffixes=("_a", "_b"), validate="one_to_one"
+    )
+    if len(merged) != len(rows_a) or len(merged) != len(rows_b):
+        raise ValueError("The two candidates did not score the same shots.")
+    if not merged[f"{TARGET}_a"].eq(merged[f"{TARGET}_b"]).all() or not merged["fold_a"].eq(merged["fold_b"]).all():
+        raise ValueError("The two candidates disagree on labels or fold assignments.")
+    y = merged[f"{TARGET}_a"].to_numpy()
+    shots = merged[KEYS].assign(**{TARGET: y})
+    predictions = pd.DataFrame({name_a: merged["pred_a"], name_b: merged["pred_b"]})
+    interval = paired_game_intervals(shots, predictions, name_b).loc[name_a]
+
+    folds = []
+    for fold, index in merged.groupby("fold_a").groups.items():
+        rows = merged.loc[index]
+        target = rows[f"{TARGET}_a"].to_numpy()
+        folds.append({
+            "fold": fold,
+            "log_loss_challenger": _mean_log_loss(target, rows["pred_a"].to_numpy()),
+            "log_loss_reference": _mean_log_loss(target, rows["pred_b"].to_numpy()),
+        })
+    folds = pd.DataFrame(folds)
+    folds["difference"] = folds["log_loss_challenger"] - folds["log_loss_reference"]
+    difference = _mean_log_loss(y, merged["pred_a"].to_numpy()) - _mean_log_loss(y, merged["pred_b"].to_numpy())
+    wins = int((folds["difference"] < 0).sum())
+    summary = {
+        "challenger": name_a, "reference": name_b, "n_shots": len(merged),
+        "log_loss_difference": difference,
+        "interval_low": float(interval["delta_ci_low"]), "interval_high": float(interval["delta_ci_high"]),
+        "folds_improved": wins, "folds": len(folds),
+        "meets_improvement_rule": bool(wins >= len(folds) - 1 and interval["delta_ci_high"] < 0),
+    }
+    return summary, folds

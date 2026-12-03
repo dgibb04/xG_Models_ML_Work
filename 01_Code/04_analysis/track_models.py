@@ -8,6 +8,9 @@ Two sources, both read-only:
 - `--validation` reads every 03_Results/predictions/*_val.csv on the 2025-26 validation season and
   writes validation_tracking.csv and validation_by_segment.csv. These are regenerated like
   validation_comparison.csv; the older comparison and state files are left alone.
+- `--compare RUN:CANDIDATE RUN:CANDIDATE` compares a challenger with a reference on the same
+  out-of-fold shots and writes cv_compare_<challenger>_vs_<reference>.csv with per-fold log-loss
+  differences, a paired game-resampling interval and the protocol's improvement verdict.
 
 Run from the repository root, for example:
     python 01_Code/04_analysis/track_models.py --validation --cv-run logistic_reference --cv-run linear_reference
@@ -26,8 +29,8 @@ from xg_utils.data import load_feature_columns, load_model_split
 from xg_utils.features import KEYS, TARGET
 from xg_utils.metrics import evaluate
 from xg_utils.tracking import (
-    FLAG_RULES, SEGMENT_COLUMNS, cv_tracking_table, join_segment_columns, review_flags, segment_table,
-    tracking_metrics,
+    FLAG_RULES, SEGMENT_COLUMNS, cv_tracking_table, join_segment_columns, paired_cv_comparison, review_flags,
+    segment_table, tracking_metrics,
 )
 
 COMPARISON_DIR = Path(__file__).resolve().parent
@@ -61,6 +64,33 @@ def track_cv_run(run_id, development):
                     "fit_minus_oof_auc", "flags"]].to_string(index=False))
 
 
+def load_candidate(spec):
+    run_id, _, candidate = spec.partition(":")
+    scores = pd.read_csv(config.PRED_DIR / f"cv_{run_id}_scores.csv")
+    oof = scores.loc[scores["split"].eq("oof")]
+    if not candidate:
+        names = oof["candidate"].unique()
+        if len(names) != 1:
+            raise ValueError(f"{run_id} has several candidates; name one as {run_id}:<candidate>.")
+        candidate = names[0]
+    rows = oof.loc[oof["candidate"].eq(candidate)]
+    if rows.empty:
+        raise ValueError(f"{run_id} has no candidate named {candidate}.")
+    return f"{run_id}:{candidate}", rows
+
+
+def compare_runs(challenger_spec, reference_spec):
+    challenger, reference = load_candidate(challenger_spec), load_candidate(reference_spec)
+    summary, folds = paired_cv_comparison(challenger, reference)
+    safe = lambda name: name.replace(":", "-")
+    path = config.METRICS_DIR / f"cv_compare_{safe(challenger[0])}_vs_{safe(reference[0])}.csv"
+    if path.exists():
+        print(f"Skipping {path.name}: it already exists.")
+    else:
+        folds.assign(**summary).to_csv(path, mode="x", index=False, float_format="%.8f")
+    print(pd.Series(summary).to_string())
+
+
 def track_validation():
     train_rate = load_model_split("train", [])[TARGET].mean()
     shots = load_model_split("val", segment_columns())
@@ -84,13 +114,15 @@ def main():
     parser.add_argument("--cv-run", action="append", default=[], help="A saved CV run ID, e.g. linear_reference.")
     parser.add_argument("--validation", action="store_true", help="Track the 2025-26 validation predictions.")
     parser.add_argument("--list-flags", action="store_true", help="Print what each review flag means.")
+    parser.add_argument("--compare", nargs=2, action="append", default=[], metavar=("CHALLENGER", "REFERENCE"),
+                        help="Two RUN:CANDIDATE specs scored on the same folds. Repeat for more pairs.")
     args = parser.parse_args()
     if args.list_flags:
         for name, meaning in FLAG_RULES.items():
             print(f"{name}: {meaning}")
-    if not args.cv_run and not args.validation:
+    if not args.cv_run and not args.validation and not args.compare:
         if not args.list_flags:
-            parser.error("Give --validation and/or at least one --cv-run.")
+            parser.error("Give --validation, --cv-run or --compare.")
         return
     config.METRICS_DIR.mkdir(parents=True, exist_ok=True)
     if args.cv_run:
@@ -101,6 +133,8 @@ def main():
             track_cv_run(run_id, development)
     if args.validation:
         track_validation()
+    for challenger, reference in args.compare:
+        compare_runs(challenger, reference)
 
 
 if __name__ == "__main__":

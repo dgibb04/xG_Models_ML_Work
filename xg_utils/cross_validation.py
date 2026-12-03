@@ -3,11 +3,13 @@
 from dataclasses import dataclass
 from hashlib import sha256
 from time import perf_counter
+import warnings
 
 import numpy as np
 import pandas as pd
 from sklearn.base import clone
 from sklearn.calibration import CalibratedClassifierCV
+from sklearn.exceptions import ConvergenceWarning
 from sklearn.frozen import FrozenEstimator
 from sklearn.model_selection import GroupShuffleSplit, StratifiedGroupKFold, StratifiedShuffleSplit
 from sklearn.preprocessing import StandardScaler
@@ -107,6 +109,26 @@ def assert_disjoint_games(cohorts):
         seen.update(games)
 
 
+def fit_and_check_convergence(estimator, features, target):
+    """Fit and record whether the solver converged instead of stopping at its iteration limit.
+
+    Scikit-learn returns a partly trained model with only a ConvergenceWarning when a solver hits
+    max_iter. Recording it lets the tracking table flag such candidates so none is selected unnoticed.
+    """
+    with warnings.catch_warnings(record=True) as caught:
+        warnings.simplefilter("always", ConvergenceWarning)
+        model = estimator.fit(features, target)
+    hit_limit = [w for w in caught if issubclass(w.category, ConvergenceWarning)]
+    for warning in caught:
+        if warning not in hit_limit:
+            warnings.warn_explicit(warning.message, warning.category, warning.filename, warning.lineno)
+    info = {"converged": not hit_limit}
+    iterations = getattr(model, "n_iter_", None)
+    if iterations is not None:
+        info["solver_iterations"] = int(np.max(iterations))
+    return model, info
+
+
 def svm_internals(model, calibrated, fit_target):
     """Record the Platt sigmoid and, for kernel SVMs, how many goals sit at the C bound."""
     calibrator = calibrated.calibrated_classifiers_[0].calibrators[0]
@@ -153,8 +175,11 @@ def evaluate_candidates(shots, spec, candidates, protocol="grouped", scaling="al
         outer_rate = shots.iloc[outer_fit][TARGET].mean()
         for candidate, params in candidates.items():
             started = perf_counter()
-            model = clone(spec.estimator).set_params(**params).fit(frames["fit"], fit[TARGET])
-            run_info = {"fit_seconds": perf_counter() - started, "outer_training_goal_rate": outer_rate}
+            model, convergence = fit_and_check_convergence(
+                clone(spec.estimator).set_params(**params), frames["fit"], fit[TARGET]
+            )
+            run_info = {"fit_seconds": perf_counter() - started, "outer_training_goal_rate": outer_rate,
+                        **convergence}
             calibrated = model
             if calibration is not None:
                 started = perf_counter()

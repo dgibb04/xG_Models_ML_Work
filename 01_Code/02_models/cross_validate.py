@@ -24,6 +24,11 @@ from xg_utils.data import load_model_split
 from xg_utils.features import GEOMETRY, KEYS, NUMERIC, TARGET, prepare_shots, read_shots
 from xg_utils.tracking import cv_tracking_table, join_segment_columns, segment_table
 
+# Kernel SVMs stop at this many solver iterations and record that they did not converge.
+# Converged fits are identical to the earlier unlimited runs. The cache only affects speed.
+KERNEL_MAX_ITER = 2_000_000
+KERNEL_CACHE_MB = 2000
+
 MODELS = {
     "logistic_geometry": ModelSpec(LogisticRegression(C=0.001, max_iter=1000), geometry_only=True),
     "logistic": ModelSpec(LogisticRegression(C=0.1, max_iter=1000)),
@@ -31,9 +36,10 @@ MODELS = {
     "gaussian_nb": ModelSpec(GaussianNB(var_smoothing=10)),
     "linear_svm": ModelSpec(LinearSVC(C=1, max_iter=10_000, random_state=config.RANDOM_STATE),
                            fit_shots=20_000, calibration_shots=5_000),
-    "rbf_svm": ModelSpec(SVC(C=4, gamma=0.125, cache_size=512),
+    "rbf_svm": ModelSpec(SVC(C=4, gamma=0.125, cache_size=KERNEL_CACHE_MB, max_iter=KERNEL_MAX_ITER),
                         fit_shots=20_000, calibration_shots=5_000),
-    "polynomial_svm": ModelSpec(SVC(C=1, kernel="poly", degree=2, gamma="scale", coef0=1, cache_size=512),
+    "polynomial_svm": ModelSpec(SVC(C=1, kernel="poly", degree=2, gamma="scale", coef0=1,
+                                    cache_size=KERNEL_CACHE_MB, max_iter=KERNEL_MAX_ITER),
                                fit_shots=20_000, calibration_shots=5_000),
 }
 

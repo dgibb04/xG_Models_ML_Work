@@ -8,10 +8,11 @@ from sklearn.calibration import CalibratedClassifierCV
 from sklearn.frozen import FrozenEstimator
 from sklearn.svm import SVC
 
-from xg_utils.cross_validation import svm_internals
+from xg_utils.cross_validation import fit_and_check_convergence, svm_internals
 from xg_utils.features import TARGET
 from xg_utils.tracking import (
-    logistic_recalibration, outer_training_base_rates, review_flags, segment_table, tracking_metrics,
+    logistic_recalibration, outer_training_base_rates, paired_cv_comparison, review_flags, segment_table,
+    tracking_metrics,
 )
 
 
@@ -52,6 +53,7 @@ class TrackingMetricsTest(unittest.TestCase):
         healthy = {"auc": 0.76, "xg_p10": 0.01, "xg_p90": 0.17, "calibration_slope": 1.0, "xg_per_goal": 1.0,
                    "fit_minus_oof_auc": 0.001, "log_loss_skill": 0.1}
         self.assertEqual(review_flags(healthy), "")
+        self.assertEqual(review_flags({**healthy, "folds_not_converged": 2}), "did_not_converge")
 
     def test_outer_training_rate_excludes_each_fold(self):
         development = pd.DataFrame({TARGET: [1, 0, 0, 0, 1, 1]})
@@ -74,6 +76,34 @@ class TrackingMetricsTest(unittest.TestCase):
                          {"manpower", "score", "period", "rebound", "rush", "shot type", "distance"})
         for _, rows in table.groupby("dimension"):
             self.assertEqual(rows["n_shots"].sum(), len(shots))
+
+
+class PairedComparisonTest(unittest.TestCase):
+    def test_better_model_meets_the_improvement_rule_and_mismatched_shots_fail(self):
+        y, p = simulated(n=20_000, seed=3)
+        rows = pd.DataFrame({"shotID": range(len(y)), "game_id": np.arange(len(y)) // 40, "season": 2023,
+                             TARGET: y, "fold": np.arange(len(y)) // 40 % 5 + 1})
+        good, constant = rows.assign(pred=p), rows.assign(pred=y.mean())
+        summary, folds = paired_cv_comparison(("good", good), ("constant", constant))
+        self.assertTrue(summary["meets_improvement_rule"])
+        self.assertEqual(summary["folds_improved"], 5)
+        self.assertLess(summary["interval_high"], 0)
+        reverse, _ = paired_cv_comparison(("constant", constant), ("good", good))
+        self.assertFalse(reverse["meets_improvement_rule"])
+        with self.assertRaises(ValueError):
+            paired_cv_comparison(("good", good), ("constant", constant.iloc[1:]))
+
+
+class ConvergenceTest(unittest.TestCase):
+    def test_iteration_limit_is_recorded_instead_of_passing_silently(self):
+        rng = np.random.default_rng(4)
+        x = rng.normal(size=(800, 3))
+        y = (x[:, 0] + rng.normal(scale=1.0, size=800) > 1.2).astype(int)
+        _, capped = fit_and_check_convergence(SVC(C=100, max_iter=5), x, y)
+        self.assertFalse(capped["converged"])
+        _, full = fit_and_check_convergence(SVC(C=1), x, y)
+        self.assertTrue(full["converged"])
+        self.assertGreater(full["solver_iterations"], 0)
 
 
 class SvmInternalsTest(unittest.TestCase):

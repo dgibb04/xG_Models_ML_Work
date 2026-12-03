@@ -66,7 +66,7 @@ The model owner confirms the ranges in their row before the first run.
 | Gradient boosting | Early stopping on held-out games inside each fold's training portion, up to 2,000 trees | About 12 random draws: `learning_rate ∈ {0.02, 0.05, 0.1}`, `max_depth ∈ {3, 4, 6}`, `min_child_weight ∈ {1, 10, 50}`, `subsample ∈ {0.7, 1.0}` | Narrow around the best | Smaller learning rates with more trees generalize better [Friedman](https://doi.org/10.1214/aos/1013203451); [tunability](https://www.jmlr.org/papers/v20/18-444.html) |
 | MLP | Continuous-only scaling; early stopping on held-out games; Adam | About 12 draws: hidden layers `(32)`, `(64, 32)` or `(128, 64)` × learning rate `{1e-3, 3e-4}` × L2 `{1e-5, 1e-4, 1e-3}` | Narrow around the best | Learning rate matters most [Bengio](https://arxiv.org/abs/1206.5533); early stopping [Prechelt](https://doi.org/10.1007/3-540-49430-8_3) |
 
-Rule 4 needs a paired interval between two CV runs, and `track_models.py` does not compute one yet. Until it does, report fold wins and the pooled difference.
+Apply rule 4 with `python 01_Code/04_analysis/track_models.py --compare <run>:<candidate> <run>:<candidate>`. It requires the same out-of-fold shots and folds, and it writes per-fold differences, a 95% paired game-resampling interval and the verdict to `cv_compare_<challenger>_vs_<reference>.csv`.
 
 ## Prepared training budgets
 
@@ -119,6 +119,7 @@ Every new `cross_validate.py` run also writes `cv_<run-id>_tracking.csv` and `cv
 | Spread and ranking | xG percentiles (1st–99th) and the share of goals in the top 10% of xG. |
 | Overfitting | Fold-mean gaps between fitting-shot and held-out AUC and log loss. |
 | Runtime | Fit, calibration and scoring seconds per fold and candidate. |
+| Convergence | Whether each fit converged, and the solver iterations used. Kernel SVMs stop at 2,000,000 iterations (`KERNEL_MAX_ITER` in `cross_validate.py`) instead of running without limit. A fit that hits the limit is recorded and flagged `did_not_converge`, because scikit-learn otherwise returns a partly trained model with only a warning. Override the limit per candidate with `--candidate max_iter=...`. |
 | SVM internals | Platt slope and intercept, the share of shots with a positive margin, support vectors, and goal support vectors at the C bound. |
 | Segments | AUC, log loss, Brier, xG per goal and calibration slope by manpower, score, period, rebound, rush, shot type and distance band. AUC and slope need at least 20 goals and 20 non-goals. |
 | Review flags | Named warnings such as a reversed ranking, a narrow xG range, a calibration slope outside 0.8–1.25, total xG more than 10% off, a fitting AUC gap above 0.05, or no improvement over the constant model. Run `track_models.py --list-flags` for the definitions. The thresholds are heuristics for review, not pass/fail rules. |

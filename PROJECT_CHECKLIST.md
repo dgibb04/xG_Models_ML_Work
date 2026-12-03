@@ -19,7 +19,7 @@
 - [x] Prepare nested 20,000- and 50,000-shot training options and the full fitting pool for each validation stage. Reuse the saved shot keys to compare data budgets. [Training budget audit](03_Results/metrics/training_budgets_v1_audit.csv)
 - [x] Track where models succeed and fail. CV runs and `track_models.py` save log-loss skill against a constant model, calibration slope, xG spread, top-decile goal share, fitting gaps, runtime, segment results and review flags. [Tracking outputs](VALIDATION_PLAN.md#tracking-where-models-succeed-and-fail) · [Validation tracking](03_Results/metrics/validation_tracking.csv) · [Validation segments](03_Results/metrics/validation_by_segment.csv)
 - [ ] Agree on the [tuning protocol](VALIDATION_PLAN.md#tuning-protocol-for-every-model). Each owner confirms the search ranges in their model's row before the first run.
-- [ ] Add a paired game-resampling interval between two CV runs to `track_models.py`. The protocol's improvement rule needs it.
+- [x] Add a paired comparison between two CV runs: per-fold wins, a game-resampling interval and the improvement verdict. Use `track_models.py --compare`. The matched linear SVM trails matched logistic by 0.00066 (interval 0.00051 to 0.00080). [Comparison](03_Results/metrics/cv_compare_linear_reference-candidate_1_vs_logistic_matched_reference-candidate_1.csv)
 - [ ] Add the distance-only logistic baseline from the literature: `cross_validate.py --model logistic_geometry --drop-feature shotAngleAbs --run-id logistic_distance_only`.
 - [ ] Check the `shotRush` flag against the raw MoneyPuck file. Only 64 of 111,054 validation shots are marked as rushes. If the flag is wrong, it affects every model's features.
 
