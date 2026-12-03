@@ -1,6 +1,8 @@
 """Run a named development CV experiment for one xG model family."""
 
 import argparse
+import atexit
+import os
 from dataclasses import replace
 from hashlib import file_digest
 from importlib.metadata import version
@@ -94,6 +96,25 @@ def output_paths(run_id):
     return outputs
 
 
+def acquire_run_lock(run_id):
+    """Refuse to start a run ID that another process is already running.
+
+    Two processes with the same ID would both compute the run and the second would fail at the end.
+    The lock is removed when the run exits. After a crash or a killed run, delete the stale lock
+    file named in the error message.
+    """
+    lock = config.ROOT / "02_Data" / "logs" / f"cv_{run_id}.lock"
+    lock.parent.mkdir(parents=True, exist_ok=True)
+    try:
+        descriptor = os.open(lock, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
+    except FileExistsError:
+        raise SystemExit(f"Run {run_id} is already in progress ({lock.relative_to(config.ROOT)} exists). "
+                         "If no run is active, delete that file and retry.") from None
+    os.write(descriptor, str(os.getpid()).encode())
+    os.close(descriptor)
+    atexit.register(lambda: lock.unlink(missing_ok=True))
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--model", choices=MODELS, required=True)
@@ -126,6 +147,7 @@ def main():
         if params.get("probability"):
             parser.error("Calibrated SVMs use the separate game-held calibration cohort.")
     outputs = output_paths(args.run_id)
+    acquire_run_lock(args.run_id)
     shots, source = load_development_cohort()
     with threadpool_limits(limits=4):
         folds, scores, cohorts = evaluate_candidates(
