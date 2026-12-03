@@ -15,6 +15,8 @@
 - [x] Use the same EDA from that run to describe each model's input population. The data audit records counts before and after filtering, missing values, and feature checks. The state audit describes shot counts and goal rates by game state. The numeric audit summarizes retained feature distributions. [Data audit](03_Results/metrics/data_audit.csv) · [State audit](03_Results/metrics/state_audit.csv) · [Numeric audit](03_Results/metrics/numeric_audit.csv)
 - [x] Use the shared split loader in the active trainers and comparison script. The two-feature logistic baseline selects distance and angle from the same cohort. Full-feature logistic, Gaussian Naive Bayes, and the SVM use the same feature manifest. The SVM takes fitting and calibration samples only after the shared filtering, and all four models score the same validation shot keys. [Shared data loader](xg_utils/data.py)
 - [ ] For each new model, load the prepared splits, fit any additional transforms on its training rows, and record any feature ablation or training subsample. Save one prediction per validation shot using `shotID, game_id, season, pred`. If the shared filters change, rerun preparation and every affected model before comparing results.
+- [x] Set up a shared development CV runner with whole-game folds, fold-local encoding and scaling, and game-disjoint SVM calibration. Use it for new tuning decisions and keep the 2026–27 holdout for the final comparison. [Validation plan](VALIDATION_PLAN.md)
+- [x] Prepare nested 20,000- and 50,000-shot training options and the full fitting pool for each validation stage. Reuse the saved shot keys to compare data budgets. [Training budget audit](03_Results/metrics/training_budgets_v1_audit.csv)
 
 ## Remaining work and owners
 
@@ -22,9 +24,14 @@ Model leads follow the project guide. Agree on the order of the later models and
 
 - [ ] **Push this portion · David** — Review the staged files and push the current code, Markdown, aggregate metrics, and figures. Raw and processed data, per-shot predictions, and the local archive are Git-ignored.
 - [ ] **SVM follow-up · David**
-    - [ ] Fit full-feature logistic regression on the same 20,000 fitting shots as the RBF SVM. This checks how much of the gap could come from the training sample size.
-    - [ ] Run one linear SVM and one degree-2 polynomial SVM on those same 20,000 shots. Use the same 5,000-shot Platt calibration sample and compare both against the existing RBF result.
+    - [ ] Preserve the first grid's entry point, settings, metrics, figures, and local predictions. Give each follow-up its own runnable entry point and output filenames. Record the command, code revision, dependency versions, source checksum, split or sample IDs, seed, and model settings so the run can be reproduced after later edits.
+    - [x] Fit full-feature logistic regression on the original 20,000 shots. It still led the initial RBF on validation log loss and AUC. [Follow-up results](03_Results/metrics/svm_higher_gamma_trials.csv)
+    - [x] Test `C=4, gamma=0.25` with the original fitting and calibration samples. It had higher log loss than `gamma=0.125`. Save the code, results, and sample provenance separately. [Run manifest](03_Results/metrics/svm_higher_gamma_manifest.json)
+    - [x] Run one linear SVM at `C=1` on the same 20,000 fitting shots and 5,000 calibration shots. It beat the initial RBF and was close to matched logistic. [Linear SVM results](03_Results/metrics/svm_linear_probe_trials.csv)
+    - [x] Run one degree-2 polynomial SVM on the same fitting and calibration shots. Its calibrated predictions clustered near 6.77% and it trailed the linear SVM and matched logistic. [Polynomial results](03_Results/metrics/svm_polynomial_probe_trials.csv)
+    - [x] Replay the original RBF to recover its raw scores. AUC dropped from 0.9847 on fitting shots to 0.6127 on unseen calibration games and 0.6110 on validation. [RBF split metrics](03_Results/metrics/svm_rbf_generalization_metrics.csv)
     - [ ] Compare log loss, ROC AUC, calibration, and runtime. Score every candidate on the same 111,054 validation shots.
+    - [ ] For future SVM runs, save raw decision scores and calibrated xG on the fitting, calibration, and validation shots. Compare raw AUC across the splits and compare raw versus calibrated AUC within each split. [Shared scoring helper](xg_utils/svm_diagnostics.py)
     - [ ] If the linear SVM is competitive, test it on all available fitting games while keeping the calibration games held out. The exact RBF SVM used a subsample because its fitting cost scales at least quadratically with shot count.
     - [ ] Review the matched results before deciding whether to expand the RBF `C` / gamma grid, test balanced class weights, or move on.
 - [ ] **Random forest · Diya**

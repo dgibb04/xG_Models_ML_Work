@@ -1,0 +1,169 @@
+"""Run a named development CV experiment for one xG model family."""
+
+import argparse
+from dataclasses import replace
+from hashlib import file_digest
+from importlib.metadata import version
+import json
+from pathlib import Path
+import platform
+import re
+import subprocess
+import sys
+
+from sklearn.linear_model import LogisticRegression
+from sklearn.naive_bayes import GaussianNB
+from sklearn.svm import LinearSVC, SVC
+from threadpoolctl import threadpool_limits
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from xg_utils import config
+from xg_utils.cross_validation import CALIBRATION_GAME_FRACTION, ModelSpec, evaluate_candidates, summarize_candidates
+from xg_utils.data import load_model_split
+from xg_utils.features import GEOMETRY, KEYS, NUMERIC, TARGET, prepare_shots, read_shots
+
+MODELS = {
+    "logistic_geometry": ModelSpec(LogisticRegression(C=0.001, max_iter=1000), geometry_only=True),
+    "logistic": ModelSpec(LogisticRegression(C=0.1, max_iter=1000)),
+    "logistic_matched": ModelSpec(LogisticRegression(C=0.1, max_iter=1000), fit_shots=20_000),
+    "gaussian_nb": ModelSpec(GaussianNB(var_smoothing=10)),
+    "linear_svm": ModelSpec(LinearSVC(C=1, max_iter=10_000, random_state=config.RANDOM_STATE),
+                           fit_shots=20_000, calibration_shots=5_000),
+    "rbf_svm": ModelSpec(SVC(C=4, gamma=0.125, cache_size=512),
+                        fit_shots=20_000, calibration_shots=5_000),
+    "polynomial_svm": ModelSpec(SVC(C=1, kernel="poly", degree=2, gamma="scale", coef0=1, cache_size=512),
+                               fit_shots=20_000, calibration_shots=5_000),
+}
+
+
+def checksum(path):
+    with path.open("rb") as stream:
+        return file_digest(stream, "sha256").hexdigest()
+
+
+def load_development_cohort():
+    manifest_path = config.PROCESSED_DIR / "feature_manifest.json"
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    filename = manifest["source"]
+    if filename not in [f"{config.HISTORICAL_STEM}{suffix}" for suffix in (".zip", ".csv")]:
+        raise ValueError("The development cohort must use the shared historical MoneyPuck file.")
+    source = config.RAW_DIR / filename
+    if checksum(source) != manifest["sha256"]:
+        raise ValueError("The raw historical file differs from the prepared data manifest.")
+    raw = read_shots(source)
+    development, _ = prepare_shots(raw.loc[raw["season"].isin(config.TRAIN_SEASONS)])
+    development = development.reset_index(drop=True)
+    if not development[KEYS + [TARGET]].equals(load_model_split("train", [])[KEYS + [TARGET]]):
+        raise ValueError("Development shot keys or labels differ from the shared training cohort.")
+    return development, {"file": filename, "sha256": manifest["sha256"]}
+
+
+def parse_candidate(text):
+    overrides = {}
+    for token in text.split(","):
+        name, equals, value = token.partition("=")
+        if not name or not equals or not value or name in overrides:
+            raise argparse.ArgumentTypeError("Use distinct parameter=value pairs separated by commas.")
+        try:
+            overrides[name] = json.loads(value)
+        except json.JSONDecodeError:
+            overrides[name] = value
+    return overrides
+
+
+def output_paths(run_id):
+    prefix = f"cv_{run_id}"
+    outputs = {
+        "summary": config.METRICS_DIR / f"{prefix}_summary.csv",
+        "folds": config.METRICS_DIR / f"{prefix}_folds.csv",
+        "manifest": config.METRICS_DIR / f"{prefix}_manifest.json",
+        "scores": config.PRED_DIR / f"{prefix}_scores.csv",
+    }
+    if any(path.exists() for path in outputs.values()):
+        raise ValueError("This run ID already has outputs. Choose a new ID to keep earlier results.")
+    return outputs
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--model", choices=MODELS, required=True)
+    parser.add_argument("--run-id", required=True, help="A new identifier for the saved experiment.")
+    parser.add_argument("--protocol", choices=("grouped", "forward"), default="grouped")
+    parser.add_argument("--scaling", choices=("all", "continuous", "none"), default="all",
+                        help="Standardize all inputs, numeric inputs excluding flags, or no inputs.")
+    parser.add_argument("--fit-shots", type=int, help="Override the fitting sample size for a sampled model.")
+    parser.add_argument("--drop-feature", action="append", choices=NUMERIC, default=[],
+                        help="Remove a named numeric feature for an ablation. Repeat to remove more.")
+    parser.add_argument("--candidate", action="append", type=parse_candidate,
+                        help="One setting as parameter=value pairs. Repeat for a small grid.")
+    args = parser.parse_args()
+    if not re.fullmatch(r"[a-z0-9][a-z0-9_-]*", args.run_id):
+        parser.error("--run-id must use lowercase letters, digits, hyphens or underscores.")
+    spec = MODELS[args.model]
+    if spec.geometry_only and not set(args.drop_feature).issubset(GEOMETRY):
+        parser.error("Geometry models can drop only distance or angle.")
+    if spec.geometry_only and set(args.drop_feature) == set(GEOMETRY):
+        parser.error("A geometry model needs at least one feature.")
+    if args.fit_shots is not None:
+        if spec.fit_shots is None or args.fit_shots < 2:
+            parser.error("--fit-shots needs a sampled model and a positive sample size of at least two.")
+        spec = replace(spec, fit_shots=args.fit_shots)
+    candidates = {f"candidate_{i}": params for i, params in enumerate(args.candidate or [{}], start=1)}
+    allowed = spec.estimator.get_params()
+    for params in candidates.values():
+        if params.keys() - allowed.keys():
+            parser.error(f"Unsupported settings for {args.model}: {sorted(params.keys() - allowed.keys())}")
+        if params.get("probability"):
+            parser.error("Calibrated SVMs use the separate game-held calibration cohort.")
+    outputs = output_paths(args.run_id)
+    shots, source = load_development_cohort()
+    with threadpool_limits(limits=4):
+        folds, scores, cohorts = evaluate_candidates(
+            shots, spec, candidates, args.protocol, args.scaling, args.drop_feature
+        )
+    summary = summarize_candidates(shots, scores, folds, args.protocol)
+
+    path = Path(__file__).resolve()
+    try:
+        revision = subprocess.check_output(
+            ["git", "rev-parse", "HEAD"], cwd=config.ROOT, stderr=subprocess.DEVNULL, text=True
+        ).strip()
+    except (OSError, subprocess.CalledProcessError):
+        revision = None
+    code = [path, *(config.ROOT / "xg_utils" / name for name in (
+        "config.py", "cross_validation.py", "data.py", "features.py", "metrics.py", "svm_diagnostics.py"
+    ))]
+    manifest = {
+        "command": ["python", path.relative_to(config.ROOT).as_posix(), *sys.argv[1:]],
+        "git_head_at_run": revision,
+        "code_sha256": {item.relative_to(config.ROOT).as_posix(): checksum(item) for item in code},
+        "source": source,
+        "development_seasons": config.TRAIN_SEASONS,
+        "seed": config.RANDOM_STATE,
+        "python": platform.python_version(),
+        "dependencies": {name: version(name) for name in ("numpy", "pandas", "scipy", "scikit-learn", "threadpoolctl")},
+        "model": args.model,
+        "protocol": args.protocol,
+        "scaling": args.scaling,
+        "dropped_features": args.drop_feature,
+        "fit_shots_per_fold": spec.fit_shots,
+        "calibration_shots_per_fold": spec.calibration_shots,
+        "reserved_calibration_game_fraction": (
+            CALIBRATION_GAME_FRACTION if spec.fit_shots is not None or spec.calibration_shots is not None else None
+        ),
+        "candidates": {name: {**allowed, **params} for name, params in candidates.items()},
+        "folds": cohorts,
+    }
+    for output in outputs.values():
+        output.parent.mkdir(parents=True, exist_ok=True)
+    for name, frame in (("scores", scores), ("folds", folds), ("summary", summary)):
+        frame.to_csv(outputs[name], mode="x", index=False, float_format="%.8f" if name != "scores" else None)
+    manifest["scores_sha256"] = checksum(outputs["scores"])
+    with outputs["manifest"].open("x", encoding="utf-8") as stream:
+        json.dump(manifest, stream, indent=2)
+        stream.write("\n")
+    print(summary.to_string(index=False))
+
+
+if __name__ == "__main__":
+    main()

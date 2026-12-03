@@ -1,0 +1,137 @@
+{
+  "command": "python 01_Code/02_models/test_svm_higher_gamma.py",
+  "git_head_at_run": "26a06c2262d4e0d9e11e324d601b5becee8f28cb",
+  "code_sha256": {
+    "01_Code/02_models/test_svm_higher_gamma.py": "0858d20418d6a87eeaca43b2dfc5d67c1bc1df7e3b223f37bd101c5300bf5e90",
+    "01_Code/02_models/tune_svm.py": "0e090fc9de57b001aabc4851e8773ae19d4c5cac3838111596fa7152bb867faf",
+    "xg_utils/config.py": "37e10cd30178e0172f57cc74f03e607446de69579afd22a2c8cfc15b05871e8f",
+    "xg_utils/data.py": "de2854cb934029a3afe5ed859e92d268e2b9eb1d77c47a9a348152cb1147a728",
+    "xg_utils/features.py": "0110b79b1488e89a6a114f02683228fd01c2b69daa125aefc61dc85dde269027",
+    "xg_utils/metrics.py": "b051fe66c0db1cc143a7cde7cfb023bfa651cfc7ce41cfc5f5a30682ad050f38"
+  },
+  "python": "3.13.12",
+  "dependencies": {
+    "numpy": "2.5.5",
+    "pandas": "3.0.1",
+    "scipy": "1.18.1",
+    "scikit-learn": "1.9.1",
+    "threadpoolctl": "3.8.0"
+  },
+  "historical_source": {
+    "source": "shots_2021-2025.zip",
+    "sha256": "a0f0a3c1b313b21a346731ae4b794bdd8582248fb3b9412e17b8d5f299744711",
+    "splits": {
+      "train": [
+        2023,
+        2024
+      ],
+      "val": [
+        2025
+      ]
+    },
+    "category_levels": {
+      "shotType": [
+        "BACK",
+        "DEFL",
+        "SLAP",
+        "SNAP",
+        "TIP",
+        "UNKNOWN",
+        "WRAP",
+        "WRIST"
+      ],
+      "lastEventCategory": [
+        "BLOCK",
+        "CHL",
+        "DELPEN",
+        "FAC",
+        "GIVE",
+        "GOAL",
+        "HIT",
+        "MISS",
+        "PENL",
+        "SHOT",
+        "STOP",
+        "TAKE",
+        "UNKNOWN"
+      ]
+    },
+    "features": [
+      "shotDistance",
+      "shotAngleAbs",
+      "xCordAdjusted",
+      "yCordAdjusted",
+      "timeSinceLastEvent",
+      "distanceFromLastEvent",
+      "speedFromLastEvent",
+      "shotRebound",
+      "shotRush",
+      "offWing",
+      "shootingSkaters",
+      "defendingSkaters",
+      "scoreDiff",
+      "period",
+      "shooterTimeOnIce",
+      "shotType=BACK",
+      "shotType=DEFL",
+      "shotType=SLAP",
+      "shotType=SNAP",
+      "shotType=TIP",
+      "shotType=UNKNOWN",
+      "shotType=WRAP",
+      "shotType=WRIST",
+      "lastEventCategory=BLOCK",
+      "lastEventCategory=CHL",
+      "lastEventCategory=DELPEN",
+      "lastEventCategory=FAC",
+      "lastEventCategory=GIVE",
+      "lastEventCategory=GOAL",
+      "lastEventCategory=HIT",
+      "lastEventCategory=MISS",
+      "lastEventCategory=PENL",
+      "lastEventCategory=SHOT",
+      "lastEventCategory=STOP",
+      "lastEventCategory=TAKE",
+      "lastEventCategory=UNKNOWN"
+    ]
+  },
+  "prepared_sha256": {
+    "train.csv": "3a920fa274a2a883c3bd5ebc166805d63914d81b58783652471379e0c527d13f",
+    "val.csv": "6c8412b47ab124801d975dc42cb60121138497c3851c8c47470e4491e98f4247"
+  },
+  "reference_sha256": {
+    "03_Results/predictions/svm_val.csv": "4b1de764d0c58dbbdbb8be3d42fdf7f4028bd7622314db7e9ce6230972e971eb",
+    "03_Results/predictions/logistic_val.csv": "d74cde859469059e6b61e544b53befb0345ef4fa7a774e93c39e3781b248d09c",
+    "03_Results/metrics/svm_val_trials.csv": "e309fe045084390e1c4b447b532813ea14182f15f5a152dfe620cf32f8841ca3"
+  },
+  "seed": 4451,
+  "samples": {
+    "selection": "Use training_samples from tune_svm.py against the prepared training split.",
+    "ordered_keys_file": "03_Results/predictions/svm_higher_gamma_samples.csv",
+    "sha256": "04de1beaa92953c2a03e6e83726d8f743f975e31eba4baaac3d7b37cf9086d79",
+    "fit_shots": 20000,
+    "fit_goals": 1329,
+    "calibration_shots": 5000,
+    "calibration_goals": 339
+  },
+  "models": {
+    "rbf_initial": {
+      "C": 4.0,
+      "gamma": 0.125
+    },
+    "rbf_higher_gamma": {
+      "C": 4.0,
+      "gamma": 0.25,
+      "kernel": "rbf",
+      "class_weight": null,
+      "cache_size_mb": 512,
+      "calibration": "sigmoid on the original calibration sample"
+    },
+    "logistic_20k": {
+      "C": 0.1,
+      "solver": "lbfgs",
+      "max_iter": 1000,
+      "regularization": "L2"
+    }
+  }
+}

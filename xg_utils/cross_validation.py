@@ -1,0 +1,169 @@
+"""Common game-grouped evaluation with fold-local preprocessing."""
+
+from dataclasses import dataclass
+from hashlib import sha256
+
+import numpy as np
+import pandas as pd
+from sklearn.base import clone
+from sklearn.calibration import CalibratedClassifierCV
+from sklearn.frozen import FrozenEstimator
+from sklearn.model_selection import GroupShuffleSplit, StratifiedGroupKFold, StratifiedShuffleSplit
+from sklearn.preprocessing import StandardScaler
+
+from xg_utils import config
+from xg_utils.features import FLAGS, GAME_KEYS, GEOMETRY, KEYS, NUMERIC, TARGET, category_levels, encode, feature_columns
+from xg_utils.metrics import evaluate
+from xg_utils.svm_diagnostics import score_svm_cohort
+
+N_FOLDS = 5
+CALIBRATION_GAME_FRACTION = 0.2
+
+
+@dataclass(frozen=True)
+class ModelSpec:
+    estimator: object
+    geometry_only: bool = False
+    fit_shots: int | None = None
+    calibration_shots: int | None = None
+
+
+def game_groups(shots):
+    return shots.groupby(GAME_KEYS, sort=False).ngroup().to_numpy()
+
+
+def make_folds(shots, protocol):
+    """Yield outer fitting and assessment positions from the development seasons."""
+    if set(shots["season"]) != set(config.TRAIN_SEASONS):
+        raise ValueError("Cross-validation requires exactly the configured development seasons.")
+    if protocol == "grouped":
+        splitter = StratifiedGroupKFold(n_splits=N_FOLDS, shuffle=True, random_state=config.RANDOM_STATE)
+        yield from splitter.split(shots, shots[TARGET], game_groups(shots))
+    elif protocol == "forward":
+        for season in sorted(config.TRAIN_SEASONS)[1:]:
+            yield np.flatnonzero(shots["season"].lt(season)), np.flatnonzero(shots["season"].eq(season))
+    else:
+        raise ValueError(f"Unknown validation protocol: {protocol}")
+
+
+def select_shots(shots, size, seed):
+    if size is None:
+        return shots
+    if len(shots) < size:
+        raise ValueError(f"Requested {size:,} shots from a pool of {len(shots):,}.")
+    if len(shots) == size:
+        return shots
+    splitter = StratifiedShuffleSplit(n_splits=1, train_size=size, random_state=seed)
+    positions, _ = next(splitter.split(shots, shots[TARGET]))
+    return shots.iloc[positions]
+
+
+def fitting_cohorts(outer_train, spec, seed):
+    if spec.fit_shots is None and spec.calibration_shots is None:
+        return outer_train, None
+    splitter = GroupShuffleSplit(n_splits=1, test_size=CALIBRATION_GAME_FRACTION, random_state=seed)
+    fit_positions, cal_positions = next(splitter.split(outer_train, groups=game_groups(outer_train)))
+    fit = select_shots(outer_train.iloc[fit_positions], spec.fit_shots, seed)
+    calibration = None
+    if spec.calibration_shots is not None:
+        calibration = select_shots(outer_train.iloc[cal_positions], spec.calibration_shots, seed)
+    return fit, calibration
+
+
+def fold_features(fit, cohorts, geometry_only, scaling, drop_features=()):
+    """Fit categorical levels and any scaler on the actual estimator fitting rows."""
+    if geometry_only:
+        columns = [col for col in GEOMETRY if col not in drop_features]
+        frames = {role: rows[columns].copy() for role, rows in cohorts.items()}
+    else:
+        levels = category_levels(fit)
+        columns = [col for col in feature_columns(levels) if col not in drop_features]
+        frames = {role: encode(rows, levels)[columns].copy() for role, rows in cohorts.items()}
+    scale_columns = {
+        "all": columns,
+        "continuous": [col for col in columns if col in NUMERIC and col not in FLAGS],
+        "none": [],
+    }[scaling]
+    if scale_columns:
+        scaler = StandardScaler().fit(frames["fit"][scale_columns])
+        for role, frame in frames.items():
+            # Assign floating arrays per column. Pandas may reject float writes into integer columns.
+            updates = pd.DataFrame(scaler.transform(frame[scale_columns]), index=frame.index, columns=scale_columns)
+            for col in scale_columns:
+                frame[col] = updates[col]
+    return frames
+
+
+def assert_disjoint_games(cohorts):
+    seen = set()
+    for role, shots in cohorts.items():
+        games = set(shots[GAME_KEYS].itertuples(index=False, name=None))
+        if seen.intersection(games):
+            raise ValueError(f"{role} shares games with another cohort in this fold.")
+        if shots[TARGET].nunique() != 2:
+            raise ValueError(f"{role} must contain both goals and non-goals.")
+        seen.update(games)
+
+
+def evaluate_candidates(shots, spec, candidates, protocol="grouped", scaling="all", drop_features=()):
+    """Return per-fold metrics, per-shot predictions and reproducible cohort fingerprints."""
+    metrics, predictions, fold_provenance = [], [], []
+    for fold, (outer_fit, outer_score) in enumerate(make_folds(shots, protocol), start=1):
+        fit, calibration = fitting_cohorts(shots.iloc[outer_fit], spec, config.RANDOM_STATE + fold)
+        cohorts = {"fit": fit, "oof": shots.iloc[outer_score]}
+        if calibration is not None:
+            cohorts["calibration"] = calibration
+        assert_disjoint_games(cohorts)
+        frames = fold_features(fit, cohorts, spec.geometry_only, scaling, drop_features)
+        fold_provenance.append({
+            "fold": fold,
+            "cohorts": {
+                role: {
+                    "shots": len(rows), "games": rows[GAME_KEYS].drop_duplicates().shape[0],
+                    "ordered_keys_sha256": sha256(rows[KEYS].to_csv(index=False, lineterminator="\n").encode()).hexdigest(),
+                }
+                for role, rows in cohorts.items()
+            },
+        })
+        for candidate, params in candidates.items():
+            model = clone(spec.estimator).set_params(**params).fit(frames["fit"], fit[TARGET])
+            calibrated = model
+            if calibration is not None:
+                calibrated = CalibratedClassifierCV(FrozenEstimator(model), method="sigmoid")
+                calibrated.fit(frames["calibration"], calibration[TARGET])
+            for role, rows in cohorts.items():
+                prob = calibrated.predict_proba(frames[role])[:, 1]
+                if calibration is None:
+                    values = evaluate(rows[TARGET], prob)
+                    values.pop("model")
+                    if role == "oof":
+                        predictions.append(rows[KEYS + [TARGET]].assign(split=role, pred=prob,
+                                                                       fold=fold, candidate=candidate))
+                else:
+                    scores, values = score_svm_cohort(rows, role, model.decision_function(frames[role]), prob)
+                    scores = scores.rename(columns={"calibrated_xg": "pred"})
+                    predictions.append(scores.assign(fold=fold, candidate=candidate))
+                    values.pop("split")
+                metrics.append({"candidate": candidate, "fold": fold, "split": role, **values})
+        print(f"Completed {protocol} fold {fold} for {len(candidates)} candidate(s).", flush=True)
+    return pd.DataFrame(metrics), pd.concat(predictions, ignore_index=True), fold_provenance
+
+
+def summarize_candidates(shots, scores, fold_metrics, protocol):
+    """Check assessment coverage and report pooled and fold-level performance."""
+    expected = shots if protocol == "grouped" else shots.loc[shots["season"].gt(min(config.TRAIN_SEASONS))]
+    expected_keys = pd.MultiIndex.from_frame(expected[KEYS])
+    summaries = []
+    for candidate, rows in scores.loc[scores["split"].eq("oof")].groupby("candidate", sort=False):
+        keys = pd.MultiIndex.from_frame(rows[KEYS])
+        if not keys.is_unique or len(keys) != len(expected_keys) or not expected_keys.isin(keys).all():
+            raise ValueError(f"{candidate} is missing assessment shots or scores some twice.")
+        pooled = evaluate(rows[TARGET], rows["pred"], candidate)
+        auc_column = "calibrated_auc" if "calibrated_auc" in fold_metrics else "auc"
+        per_fold = fold_metrics.loc[fold_metrics["candidate"].eq(candidate) & fold_metrics["split"].eq("oof")]
+        summaries.append({
+            "candidate": pooled.pop("model"), "folds": len(per_fold), **pooled,
+            "mean_fold_auc": per_fold[auc_column].mean(),
+            "fold_log_loss_sd": per_fold["log_loss"].std(),
+        })
+    return pd.DataFrame(summaries).sort_values("log_loss", kind="stable")

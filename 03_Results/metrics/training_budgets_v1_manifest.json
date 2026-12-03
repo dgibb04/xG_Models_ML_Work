@@ -1,0 +1,127 @@
+{
+  "plan_id": "v1",
+  "command": [
+    "python",
+    "01_Code/01_data_prep/prepare_training_budgets.py",
+    "--plan-id",
+    "v1"
+  ],
+  "code_sha256": {
+    "01_Code/01_data_prep/prepare_training_budgets.py": "8519e840360de43ae1063ef1cdd3b099d5d926a9858bec1a5539186936f1919d",
+    "xg_utils/config.py": "37e10cd30178e0172f57cc74f03e607446de69579afd22a2c8cfc15b05871e8f",
+    "xg_utils/data.py": "de2854cb934029a3afe5ed859e92d268e2b9eb1d77c47a9a348152cb1147a728",
+    "xg_utils/features.py": "0110b79b1488e89a6a114f02683228fd01c2b69daa125aefc61dc85dde269027",
+    "xg_utils/cross_validation.py": "e16de4a2912f584ab49157c298608c98cf42f3aa4fa6f445e18c65b73455fe0d",
+    "xg_utils/training_budgets.py": "0483dd37e6a6460c7b789992b618248c56fc0055dabc20d81c382fb62ddc5acf"
+  },
+  "historical_source": {
+    "file": "shots_2021-2025.zip",
+    "sha256": "a0f0a3c1b313b21a346731ae4b794bdd8582248fb3b9412e17b8d5f299744711"
+  },
+  "prepared_sha256": {
+    "train.csv": "3a920fa274a2a883c3bd5ebc166805d63914d81b58783652471379e0c527d13f",
+    "val.csv": "6c8412b47ab124801d975dc42cb60121138497c3851c8c47470e4491e98f4247"
+  },
+  "dependencies": {
+    "numpy": "2.5.5",
+    "pandas": "3.0.1",
+    "scikit-learn": "1.9.1"
+  },
+  "development_seasons": [
+    2023,
+    2024
+  ],
+  "comparison_seasons": [
+    2025
+  ],
+  "seed": 4451,
+  "budgets": [
+    "20000",
+    "50000",
+    "full"
+  ],
+  "holdout_calibration_shots": 5000,
+  "stages": {
+    "grouped_1": {
+      "csv_sha256": "2f5d823993ea4c586361a666bf2a4376a2981f1bd4d05747274e345faf1558af",
+      "seed": 4452,
+      "fit_seasons": [
+        2023,
+        2024
+      ],
+      "assessment_seasons": [
+        2023,
+        2024
+      ]
+    },
+    "grouped_2": {
+      "csv_sha256": "181992f6b383085f46b4379ed459ae0b6304277de32c5004f6497fa90d832099",
+      "seed": 4453,
+      "fit_seasons": [
+        2023,
+        2024
+      ],
+      "assessment_seasons": [
+        2023,
+        2024
+      ]
+    },
+    "grouped_3": {
+      "csv_sha256": "d2f04a6c9dadc3b97bf662a0df226b59f8d103124f648702aaff363892ebd04d",
+      "seed": 4454,
+      "fit_seasons": [
+        2023,
+        2024
+      ],
+      "assessment_seasons": [
+        2023,
+        2024
+      ]
+    },
+    "grouped_4": {
+      "csv_sha256": "63e2c1687e825e60b4dd569c35c56c7a78c9904496af10826e07ec1618fe7bb3",
+      "seed": 4455,
+      "fit_seasons": [
+        2023,
+        2024
+      ],
+      "assessment_seasons": [
+        2023,
+        2024
+      ]
+    },
+    "grouped_5": {
+      "csv_sha256": "c1ac9682e9c2de6f0e2db58416992629215c3daeeca3291860a9d6b59404aeb7",
+      "seed": 4456,
+      "fit_seasons": [
+        2023,
+        2024
+      ],
+      "assessment_seasons": [
+        2023,
+        2024
+      ]
+    },
+    "forward_2024": {
+      "csv_sha256": "7558903deeded6f29e44f1a470b6705254f0b7245a8127bee76e2b3d22cc7724",
+      "seed": 6475,
+      "fit_seasons": [
+        2023
+      ],
+      "assessment_seasons": [
+        2024
+      ]
+    },
+    "season_validation": {
+      "csv_sha256": "37c404908a3b5611c132a72b5b6c2c5924255ee05250a34e0c3ddee0cabc9e08",
+      "seed": 4451,
+      "fit_seasons": [
+        2023,
+        2024
+      ],
+      "assessment_seasons": [
+        2025
+      ]
+    }
+  }
+}

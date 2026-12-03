@@ -1,0 +1,142 @@
+{
+  "command": "python 01_Code/02_models/test_svm_polynomial.py",
+  "git_head_at_run": "26a06c2262d4e0d9e11e324d601b5becee8f28cb",
+  "code_sha256": {
+    "01_Code/02_models/test_svm_polynomial.py": "a645ad0aec2a3002241314074507f816d4e9e5eb123d6951dddbee2781e41416",
+    "01_Code/02_models/test_svm_linear.py": "8c80a8e8ff83988671801171b1d57a4357018858aef7afa240fe28f2b6b8bcbf",
+    "01_Code/02_models/test_svm_higher_gamma.py": "0858d20418d6a87eeaca43b2dfc5d67c1bc1df7e3b223f37bd101c5300bf5e90",
+    "01_Code/02_models/tune_svm.py": "0e090fc9de57b001aabc4851e8773ae19d4c5cac3838111596fa7152bb867faf",
+    "xg_utils/config.py": "37e10cd30178e0172f57cc74f03e607446de69579afd22a2c8cfc15b05871e8f",
+    "xg_utils/data.py": "de2854cb934029a3afe5ed859e92d268e2b9eb1d77c47a9a348152cb1147a728",
+    "xg_utils/features.py": "0110b79b1488e89a6a114f02683228fd01c2b69daa125aefc61dc85dde269027",
+    "xg_utils/metrics.py": "b051fe66c0db1cc143a7cde7cfb023bfa651cfc7ce41cfc5f5a30682ad050f38"
+  },
+  "inputs_sha256": {
+    "03_Results/metrics/svm_linear_probe_manifest.json": "73040efcafd591b8026d286e471e792e62c6c063060d3666fafe3fed3b247b85",
+    "03_Results/metrics/svm_linear_probe_trials.csv": "fce052eeebb6c06a79ee2088f52785e7f12ac577e6493fc4a9a2d917efbe87f1",
+    "03_Results/predictions/svm_higher_gamma_samples.csv": "04de1beaa92953c2a03e6e83726d8f743f975e31eba4baaac3d7b37cf9086d79",
+    "03_Results/predictions/svm_higher_gamma_predictions.csv": "cd8cacc366ba64d2894f77ffe74caaa2f50b0711700639b254a417fc4a3675e6",
+    "03_Results/predictions/svm_linear_probe_predictions.csv": "0a339599291daade780b8e26578e46a9b64c2961003263f5e2752da1afea2c43"
+  },
+  "historical_source": {
+    "source": "shots_2021-2025.zip",
+    "sha256": "a0f0a3c1b313b21a346731ae4b794bdd8582248fb3b9412e17b8d5f299744711",
+    "splits": {
+      "train": [
+        2023,
+        2024
+      ],
+      "val": [
+        2025
+      ]
+    },
+    "category_levels": {
+      "shotType": [
+        "BACK",
+        "DEFL",
+        "SLAP",
+        "SNAP",
+        "TIP",
+        "UNKNOWN",
+        "WRAP",
+        "WRIST"
+      ],
+      "lastEventCategory": [
+        "BLOCK",
+        "CHL",
+        "DELPEN",
+        "FAC",
+        "GIVE",
+        "GOAL",
+        "HIT",
+        "MISS",
+        "PENL",
+        "SHOT",
+        "STOP",
+        "TAKE",
+        "UNKNOWN"
+      ]
+    },
+    "features": [
+      "shotDistance",
+      "shotAngleAbs",
+      "xCordAdjusted",
+      "yCordAdjusted",
+      "timeSinceLastEvent",
+      "distanceFromLastEvent",
+      "speedFromLastEvent",
+      "shotRebound",
+      "shotRush",
+      "offWing",
+      "shootingSkaters",
+      "defendingSkaters",
+      "scoreDiff",
+      "period",
+      "shooterTimeOnIce",
+      "shotType=BACK",
+      "shotType=DEFL",
+      "shotType=SLAP",
+      "shotType=SNAP",
+      "shotType=TIP",
+      "shotType=UNKNOWN",
+      "shotType=WRAP",
+      "shotType=WRIST",
+      "lastEventCategory=BLOCK",
+      "lastEventCategory=CHL",
+      "lastEventCategory=DELPEN",
+      "lastEventCategory=FAC",
+      "lastEventCategory=GIVE",
+      "lastEventCategory=GOAL",
+      "lastEventCategory=HIT",
+      "lastEventCategory=MISS",
+      "lastEventCategory=PENL",
+      "lastEventCategory=SHOT",
+      "lastEventCategory=STOP",
+      "lastEventCategory=TAKE",
+      "lastEventCategory=UNKNOWN"
+    ]
+  },
+  "prepared_sha256": {
+    "train.csv": "3a920fa274a2a883c3bd5ebc166805d63914d81b58783652471379e0c527d13f",
+    "val.csv": "6c8412b47ab124801d975dc42cb60121138497c3851c8c47470e4491e98f4247"
+  },
+  "samples": {
+    "selection": "Use training_samples from tune_svm.py against the prepared training split.",
+    "ordered_keys_file": "03_Results/predictions/svm_higher_gamma_samples.csv",
+    "sha256": "04de1beaa92953c2a03e6e83726d8f743f975e31eba4baaac3d7b37cf9086d79",
+    "fit_shots": 20000,
+    "fit_goals": 1329,
+    "calibration_shots": 5000,
+    "calibration_goals": 339
+  },
+  "seed": 4451,
+  "python": "3.13.12",
+  "dependencies": {
+    "numpy": "2.5.5",
+    "pandas": "3.0.1",
+    "scipy": "1.18.1",
+    "scikit-learn": "1.9.1",
+    "threadpoolctl": "3.8.0"
+  },
+  "model": {
+    "C": 1.0,
+    "break_ties": false,
+    "cache_size": 512,
+    "class_weight": null,
+    "coef0": 1.0,
+    "decision_function_shape": "ovr",
+    "degree": 2,
+    "gamma": "scale",
+    "kernel": "poly",
+    "max_iter": -1,
+    "probability": "deprecated",
+    "random_state": null,
+    "shrinking": true,
+    "tol": 0.001,
+    "verbose": false
+  },
+  "effective_gamma": 0.03125,
+  "calibration": "sigmoid on the original calibration sample",
+  "support_vectors": 7566,
+  "fit_calibrate_score_seconds": 42.376811299996916
+}

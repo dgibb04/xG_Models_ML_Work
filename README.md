@@ -8,6 +8,10 @@ Expected goals (xG) is the probability that an unblocked shot attempt becomes a 
 
 The active validation comparison covers the three baselines and the initial RBF SVM. We’ll review the SVM before starting the next model. The project checklist tracks completed work, owners, and the shared data and EDA checks. [Project checklist](PROJECT_CHECKLIST.md)
 
+New tuning runs use shared game-grouped cross-validation on the development seasons. The original single-split results and their commands remain available. [Validation and overfitting plan](VALIDATION_PLAN.md)
+
+Reusable 20,000-shot, 50,000-shot, and full fitting sets are prepared for each development fold and season comparison. Use the full fitting set where practical. [Prepared training budgets](VALIDATION_PLAN.md#prepared-training-budgets)
+
 ## Reproduce the validation run
 
 Run these commands from the repository root with Python 3.11 or newer in Windows PowerShell.
@@ -95,7 +99,33 @@ The best tested candidate used `C=4` and `gamma=0.125` (four times the training-
 
 Run `python 01_Code/02_models/tune_svm.py` after training the baselines to regenerate the [nine trial metrics](03_Results/metrics/svm_val_trials.csv), the [tuning heatmap](03_Results/figures/svm_tuning.png), and the local per-shot predictions. Then run `python 01_Code/04_analysis/compare_models.py` to include the selected SVM in the comparison. The trial CSV reports the log-loss gap against full-feature logistic and an exploratory 95% interval from 5,000 paired resamples of whole validation games.
 
-The planned follow-up compares matched-sample logistic, linear SVM, and degree-2 polynomial SVM against the existing RBF result. A larger linear SVM run is an option if the matched results justify it. [SVM follow-up checklist](PROJECT_CHECKLIST.md#remaining-work-and-owners)
+#### Higher gamma and matched-sample logistic
+
+We held the original 20,000 fitting shots and 5,000 calibration shots fixed. At `C=4`, increasing `gamma` from `0.125` to `0.25` raised validation log loss from 0.24526 to 0.24651. The difference was +0.00125 per shot (paired 95% interval +0.00091 to +0.00159). Full-feature logistic at `C=0.1` on those same 20,000 fitting shots scored 0.22777 log loss and 0.7393 AUC. It still led the original RBF by 0.01749 log loss. [SVM follow-up checklist](PROJECT_CHECKLIST.md#remaining-work-and-owners)
+
+Run `python 01_Code/02_models/test_svm_higher_gamma.py` with the original baseline and RBF predictions in place. It saves [separate trial metrics](03_Results/metrics/svm_higher_gamma_trials.csv), a [run manifest](03_Results/metrics/svm_higher_gamma_manifest.json), and local prediction and sample-key CSVs.
+
+The first RBF grid remains reproducible through `tune_svm.py`. Use a new entry point and output filenames for each follow-up, and keep the earlier code and results available. Record the source checksum, sample IDs or their deterministic selection, seed, model settings, and environment with each run.
+
+#### Linear SVM comparison
+
+`LinearSVC(C=1)` with L2 regularization and squared hinge loss used the same fitting shots and Platt calibration sample as the RBF. It reached **0.22767 log loss** and **0.7401 AUC**. The log-loss difference from the original RBF was −0.01758 (paired 95% interval −0.01879 to −0.01635). The difference from matched logistic was −0.000095 (paired interval −0.000368 to +0.000176).
+
+The matched logistic run is the benchmark for follow-ups on these 20,000 fitting shots. For a larger linear comparison, fit logistic regression on the same expanded pool of fitting games. For a nonlinear comparison, use the current linear SVM to assess whether the polynomial kernel improves an SVM on the same fitting and calibration samples.
+
+Run `python 01_Code/02_models/test_svm_linear.py` after the higher-gamma experiment to regenerate the [linear trial metrics](03_Results/metrics/svm_linear_probe_trials.csv), the [run manifest](03_Results/metrics/svm_linear_probe_manifest.json), and local predictions.
+
+#### Degree-2 polynomial SVM comparison
+
+We fit one polynomial SVC with `C=1`, `degree=2`, `gamma="scale"` (effective gamma 0.03125), and `coef0=1`. It used the same 20,000 fitting shots, 5,000 calibration shots, and validation cohort as the linear SVM. It scored **0.24997 log loss** and **0.4009 ROC AUC**. The calibrated probabilities were nearly constant around 6.77%. Its log loss exceeded the linear SVM's by 0.02230 (paired 95% interval +0.02101 to +0.02362). This is one polynomial setting.
+
+Run `python 01_Code/02_models/test_svm_polynomial.py` after the linear comparison to regenerate the [polynomial trial metrics](03_Results/metrics/svm_polynomial_probe_trials.csv), the [run manifest](03_Results/metrics/svm_polynomial_probe_manifest.json), and local predictions.
+
+#### RBF generalization check
+
+We replayed the original RBF at `C=4` and `gamma=0.125` and verified its saved validation probabilities. Raw ROC AUC was **0.9847** on the 20,000 fitting shots, **0.6127** on the 5,000 calibration shots from separate games, and **0.6110** on 2025–26 validation. The 0.374 AUC drop was already present on unseen games from the training seasons. These results show substantial overfitting in this RBF setup. Platt calibration preserved AUC on each split. Its log loss on the calibration split is descriptive because the sigmoid was fitted there.
+
+Run `python 01_Code/02_models/diagnose_rbf_generalization.py` after the higher-gamma experiment to regenerate the [split metrics](03_Results/metrics/svm_rbf_generalization_metrics.csv), [run manifest](03_Results/metrics/svm_rbf_generalization_manifest.json), and local `svm_rbf_generalization_scores.csv` with the raw margin and calibrated xG for each shot. Future SVM runs can call [`score_svm_cohort`](xg_utils/svm_diagnostics.py) for each historical split and save the same fields with their own run names.
 
 ## Work independently
 
