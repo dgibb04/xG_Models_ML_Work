@@ -29,6 +29,45 @@ Whole-game folds reflect the prediction task. Shots in a game share matchups, sc
 3. Keep candidate grids small. Select by pooled out-of-fold log loss and inspect performance by fold, Brier score, AUC, and the fitting-to-assessment gap. Agree on a meaningful change before expanding a grid. Five folds give five fits per setting, and repeatedly choosing from a large grid can itself overfit the assessment. [Cawley and Talbot on model-selection bias](https://www.jmlr.org/papers/v11/cawley10a.html)
 4. Introduce later model families one at a time. Use the same folds and feature rules for the tree ensembles and MLP. Choose model-specific controls such as tree depth or regularization and fit stopping decisions within the training portion. Keep the earlier scripts and outputs for reproduction.
 
+## Tuning protocol for every model
+
+We write each search down before running it. The procedure is fixed in advance; the selected values come from the data. Research identifies which hyperparameters matter for each model family and what ranges are reasonable, but the best values depend on the dataset. [Probst, Boulesteix and Bischl on tunability](https://www.jmlr.org/papers/v20/18-444.html)
+
+Runs made before this section are **exploratory**: the first RBF grid, the single-split SVM follow-ups and the kernel diagnostics. They remain reproducible and inform the setup choices below, but they do not select final settings.
+
+### Shared rules
+
+1. **Setup decisions first.** Settle preprocessing and loss-level choices (scaling, class weights, early-stopping rule, training budget) with a small screen at one fixed setting before tuning numeric hyperparameters.
+2. **One coarse search with a stated budget, then at most one refinement** around the best setting. A fixed budget of grid or random candidates is usually enough when only a few hyperparameters matter. [Bergstra and Bengio on random search](https://www.jmlr.org/papers/v13/bergstra12a.html)
+3. **Select by pooled out-of-fold log loss** on the five grouped folds. Log loss is primary because an xG model's main job is calibrated probabilities; AUC measures ranking only and can look good for a poorly calibrated model. [Robberechts and Davis on xG calibration](https://dtai.cs.kuleuven.be/sports/blog/how-data-availability-affects-the-ability-to-learn-good-xg-models)
+4. **Require a real improvement.** A more complex or costlier setting replaces a simpler one only if it lowers log loss in at least four of five folds and a paired game-resampling interval for the difference excludes zero. Repeatedly choosing among many candidates can overfit the assessment folds. [Cawley and Talbot on model-selection bias](https://www.jmlr.org/papers/v11/cawley10a.html)
+5. **Check the tracking outputs before accepting a setting**: review flags, the fitting-to-held-out gap, the calibration slope and the strength-state segments.
+6. **Compare with the right reference.** Full-data models are compared with full-cohort logistic. Sampled models are compared with matched logistic on the same fitting shots. If the coarse search does not beat the reference, report the negative result and stop.
+7. **Score the 2025–26 season once per locked model**, and the 2026–27 holdout once at the end.
+
+### Baseline ladder
+
+Published hockey xG evaluations compare against a distance-only logistic model and a richer logistic model. They report AUC and log loss by strength state. AUC on future seasons ranges from about 0.73 for distance only to 0.77 for logistic with shot context and about 0.78 for gradient boosting with prior-event features. Those figures are 5v5 only, so compare log-loss skill rather than raw log loss. [Younggren and Younggren, xG review](https://docs.google.com/presentation/d/1lT3Iafa2QWpf0JwdzG8voc0BgVVjHFFf/htmlpresent) · [Evolving-Hockey xG by strength state](https://evolving-hockey.com/?p=394) · [Macdonald, Lennon and Sturdivant](https://arxiv.org/abs/1205.1746)
+
+Our ladder is the constant goal rate, then distance-only logistic, distance-and-angle logistic and full-feature logistic. MoneyPuck `xGoal` joins the ladder on the final holdout.
+
+### Search plan by model
+
+The model owner confirms the ranges in their row before the first run.
+
+| Model | Setup decisions | Coarse search | Refinement | Research basis |
+| --- | --- | --- | --- | --- |
+| Logistic (geometry, full) | Done: L2 penalty | Done: `C` | — | Distance-only run still to add as the literature baseline |
+| Gaussian NB | Done | Done: `var_smoothing` | — | Review its validation flags before the final report |
+| Linear SVM | Done: full data, inner-fold Platt | Done: `C = 0.001–1`, kept `C=1` | — | [Hsu, Chang and Lin](https://www.csie.ntu.edu.tw/~cjlin/papers/guide/guide.pdf) |
+| RBF SVM | Scaling `all` vs `continuous` × class weight none vs `balanced`, at `C=16, gamma=2^-7` | `C ∈ {1, 16, 256}` × `gamma ∈ {2^-9, 2^-7, 2^-5}` | 3 half-step log2 points around the best | [Hsu, Chang and Lin](https://www.csie.ntu.edu.tw/~cjlin/papers/guide/guide.pdf); small gamma with large C approaches a linear SVM [Keerthi and Lin](https://doi.org/10.1162/089976603321891855) |
+| Polynomial SVM | Same screen at `C=10, gamma=1/32, coef0=1` | `degree ∈ {2, 3}` × `C ∈ {0.1, 1, 10, 100}` | 3 points around the best | [Hsu, Chang and Lin](https://www.csie.ntu.edu.tw/~cjlin/papers/guide/guide.pdf) |
+| Random forest | About 500 trees, not tuned; no class weights; check calibration | About 12 random draws: `min_samples_leaf ∈ {1, 5, 20, 50, 100}`, `max_features ∈ {sqrt, 0.33, 0.5}`, `max_depth ∈ {None, 10, 20}` | Narrow around the best | More trees rarely hurt; features per split and node size matter most [Probst, Wright and Boulesteix](https://doi.org/10.1002/widm.1301) |
+| Gradient boosting | Early stopping on held-out games inside each fold's training portion, up to 2,000 trees | About 12 random draws: `learning_rate ∈ {0.02, 0.05, 0.1}`, `max_depth ∈ {3, 4, 6}`, `min_child_weight ∈ {1, 10, 50}`, `subsample ∈ {0.7, 1.0}` | Narrow around the best | Smaller learning rates with more trees generalize better [Friedman](https://doi.org/10.1214/aos/1013203451); [tunability](https://www.jmlr.org/papers/v20/18-444.html) |
+| MLP | Continuous-only scaling; early stopping on held-out games; Adam | About 12 draws: hidden layers `(32)`, `(64, 32)` or `(128, 64)` × learning rate `{1e-3, 3e-4}` × L2 `{1e-5, 1e-4, 1e-3}` | Narrow around the best | Learning rate matters most [Bengio](https://arxiv.org/abs/1206.5533); early stopping [Prechelt](https://doi.org/10.1007/3-540-49430-8_3) |
+
+Rule 4 needs a paired interval between two CV runs, and `track_models.py` does not compute one yet. Until it does, report fold wins and the pooled difference.
+
 ## Prepared training budgets
 
 Use **full fitting data wherever practical**. The 20,000- and 50,000-shot tiers are for faster experiments and learning-curve checks. Within each stage and calibration setup, the 20,000 fitting shots are the first 20,000 of the 50,000-shot sample. Both draw from the same eligible full pool and preserve its approximate goal rate. All tiers assess the same games.
