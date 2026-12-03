@@ -1,0 +1,201 @@
+{
+  "command": [
+    "python",
+    "01_Code/02_models/cross_validate_linear_full.py",
+    "--run-id",
+    "linear_full_reference"
+  ],
+  "code_sha256": {
+    "01_Code/02_models/cross_validate_linear_full.py": "1c9da7dae8e101b0e800981cb242820634fa8099eb7d316d26a21b30554bfd8f",
+    "01_Code/02_models/cross_validate.py": "ddfc2c7886bbb2b6b18c44968abdfdd82245a94f2b39666b997f4e8c1c5a592e",
+    "xg_utils/config.py": "37e10cd30178e0172f57cc74f03e607446de69579afd22a2c8cfc15b05871e8f",
+    "xg_utils/cross_validation.py": "e16de4a2912f584ab49157c298608c98cf42f3aa4fa6f445e18c65b73455fe0d",
+    "xg_utils/data.py": "de2854cb934029a3afe5ed859e92d268e2b9eb1d77c47a9a348152cb1147a728",
+    "xg_utils/features.py": "0110b79b1488e89a6a114f02683228fd01c2b69daa125aefc61dc85dde269027",
+    "xg_utils/metrics.py": "b051fe66c0db1cc143a7cde7cfb023bfa651cfc7ce41cfc5f5a30682ad050f38",
+    "xg_utils/svm_diagnostics.py": "08c0e9aa7620d5ed97667fb4af1f3a7c06ec1cf244454746d5ebb91af2322cea"
+  },
+  "source": {
+    "file": "shots_2021-2025.zip",
+    "sha256": "a0f0a3c1b313b21a346731ae4b794bdd8582248fb3b9412e17b8d5f299744711"
+  },
+  "development_seasons": [
+    2023,
+    2024
+  ],
+  "seed": 4451,
+  "python": "3.13.12",
+  "dependencies": {
+    "numpy": "2.5.5",
+    "pandas": "3.0.1",
+    "scipy": "1.18.1",
+    "scikit-learn": "1.9.1",
+    "threadpoolctl": "3.8.0"
+  },
+  "model": {
+    "name": "LinearSVC",
+    "C": 1,
+    "max_iter": 10000
+  },
+  "calibration": "sigmoid on five inner game-grouped out-of-fold margins",
+  "fitting_reference": "03_Results/metrics/cv_logistic_reference_manifest.json",
+  "reference_sha256": "d696265fc65991e4ad3f7475219b63a4e0d172f9368f4a41bc5df031e1674c3a",
+  "folds": [
+    {
+      "fold": 1,
+      "outer_ordered_keys_sha256": {
+        "fit": "199d419799859825fd289f505004c79d98a9ddfb4cdf5b415efdb4690192c355",
+        "oof": "60aea8311a54db701c2fbf18eb079148cb9204a5f51fbd3d9175ede166308955"
+      },
+      "fit_shots": 180199,
+      "assessment_shots": 45059,
+      "inner_ordered_keys_sha256": [
+        {
+          "fit": "9ebdba03ced2662405019709e60bdb7361a1144cb2a262c9ac643620aa6ec825",
+          "calibration": "d76afd1d97a8a2875e1b8f068515a4c4593dd8ec8d925660cc8d081bf491b32e"
+        },
+        {
+          "fit": "b82c346327fdf8c91dba2696f9f772d2057ffdd8ae96f2aad9a804f72ef21c11",
+          "calibration": "5b92964dd9b7a53172354a0f4756de8f43b98289d97be4e6efd41fe948118ff1"
+        },
+        {
+          "fit": "b7dffc48472916e0a419207df5fa41660579b2466f668d759be51bc67f880ad8",
+          "calibration": "0f3a2a9bb6df218ce870af5984a4ccc4efb867f9da18eb359af0ec3e1ce52420"
+        },
+        {
+          "fit": "2e258fa9a06c8720af5e8ab871428bfc5418970621d6ece0791d9e3119349953",
+          "calibration": "24210e46ce3a43d8c153e87d729e2c09fd29aaa8450e8ec739e3c0987d322584"
+        },
+        {
+          "fit": "e7ca7a7607160868bd648d406f7ccb244880980bbe9d62f470f70c1438f2f9a3",
+          "calibration": "c5164c08a71cfa723b2e3c0c1e020f402db88d15f2c058a7ba0e506dad5dffac"
+        }
+      ]
+    },
+    {
+      "fold": 2,
+      "outer_ordered_keys_sha256": {
+        "fit": "85647f5f4b4e315527d506104547491e94e37b7f2748cf705f81d486bae5c5bd",
+        "oof": "6b0fbacf0cb38b464dd9de358f27433e1380ab192ff86e492de6176450d122ca"
+      },
+      "fit_shots": 180248,
+      "assessment_shots": 45010,
+      "inner_ordered_keys_sha256": [
+        {
+          "fit": "ec5f6971a3aa3ac69e9a098214249a4b5070f50741fb226f96f2c40e60ed223d",
+          "calibration": "d08ce7f2805aff2002dd120453209969dd7ccf403295d8dce0915c431f726a58"
+        },
+        {
+          "fit": "456ac9d957665feee2b4a16a2bf913088fa8dfac787a8191130090836bc64f97",
+          "calibration": "15738ab12e3bdb328c8ea35a1cc92db52b20fcb18b15fda374cb18d135ecd15f"
+        },
+        {
+          "fit": "d4b75a5b4afe2c0b97b1d1c94ca0651b94ca1e87115a4caafc724a61fc3085d8",
+          "calibration": "6d72a4f8405714ff1ef439c8bed0ccea7465b27cde38b653a27d3aadad5412c7"
+        },
+        {
+          "fit": "e2e97cf5319bb729dcc8c3cf61ad59c842c77f1148c920aa55505b2b9dc7d977",
+          "calibration": "50a3cecd96d08d83470fc6d20c705501ca42537e5d4b3e09a4b6ea7bf1657fe0"
+        },
+        {
+          "fit": "dd5458069b465dd1cd1330dedf6bbb57ec8f68b31e4fed08d31ffeff760e13b7",
+          "calibration": "581365c1cc6ee1bef4d54716ba348c68d6cd5922e0833959f8e6ee6ec6e48082"
+        }
+      ]
+    },
+    {
+      "fold": 3,
+      "outer_ordered_keys_sha256": {
+        "fit": "2696042ec7091329f0e02b19756ab1b10e94164556435ce6b5b514f7b529da38",
+        "oof": "82a337b3bbbccef26edb860e9a5529dedd792cb3cf9bae864f227f7f967bc68f"
+      },
+      "fit_shots": 180190,
+      "assessment_shots": 45068,
+      "inner_ordered_keys_sha256": [
+        {
+          "fit": "4cf1ecd1a79891b8268586ba8de2137b460569012a84ce523944da2b0890f088",
+          "calibration": "ad86501c79628e4585d31ed6f6c1757a3d6d5917714919efa4cb0ee4d9b2cf32"
+        },
+        {
+          "fit": "6b7f94eb3d1e1a69038d4bd69f57fe157175e56014cf5bc6c1e6e4343bda0330",
+          "calibration": "161f4e339238cb69eae910c8a6cd49580c667f5bd121d44a47bd0a410a77dd12"
+        },
+        {
+          "fit": "79561e5d8ec4416e1e2d309851155ae8f81b0dca8db076e1f7eec683bc20d812",
+          "calibration": "91c0279ecfefe41cb39bc41fce966a7bd11c231972987df212c87b02f3dbb383"
+        },
+        {
+          "fit": "70e76159c6a2607717e8be04b57c3ecc9e3248a2123cd50ade58f95bb0774e5e",
+          "calibration": "747af7e685a5e5449ac78364c00a1fdc48eaf515d799d5d76e6693168eee4c5d"
+        },
+        {
+          "fit": "cfb491cd2e1d3c8c087cb734d9390885c6119f3bca070b15e3898e0af9526488",
+          "calibration": "35a4cee867c5d0c08577fe14e1b266ca83be3e25f2d140bfe597cfad97068b52"
+        }
+      ]
+    },
+    {
+      "fold": 4,
+      "outer_ordered_keys_sha256": {
+        "fit": "997cd9ca521a39343ac479d90086b6ab55d2220a424dfff22353af655dd07d21",
+        "oof": "a8522294998a8fd9150513dd4d6b2044b8cc6886dbf30fd1ff28ca515338fb9a"
+      },
+      "fit_shots": 180202,
+      "assessment_shots": 45056,
+      "inner_ordered_keys_sha256": [
+        {
+          "fit": "db8c989ae17aed315baa78d318fcca426d39a5c735fa34c0ebdcafd6b646d892",
+          "calibration": "0853401c0ac80cd664e91b10e95cdedd66c78ec8d18aafbb3b41a58caae4e179"
+        },
+        {
+          "fit": "7a8a5f4ff0c0c016d491cd95343b33c60b262eb069ae44bee68ed4379a42af5d",
+          "calibration": "a56af4e2f85d14e6cd59d71dde0f26ebdfffb17f9f5b262841e132f50e039859"
+        },
+        {
+          "fit": "ba28955f2655bbe6e9c1f82fc9abbb2be5d1ae1f1089d0698eadd4ffb1980800",
+          "calibration": "7c6923f631aabda12d4aa21dd9581125bcf796b014fd958399a76afd75737e98"
+        },
+        {
+          "fit": "9da35dee65cf73463194750471e48fb999426c78d8c3d301f4758dd50edc317a",
+          "calibration": "65cf36964fd49fc42767a0c9808497e843348f8be7771864aa8c0b918b91375e"
+        },
+        {
+          "fit": "d252ff5fe13c9929ba74376dd79144ff4961fd213277ba4510b53cfcdb780693",
+          "calibration": "90e3103569f7ecfa8988cf05a3d073d6bef451a0456a3ae8cc97d54792776efa"
+        }
+      ]
+    },
+    {
+      "fold": 5,
+      "outer_ordered_keys_sha256": {
+        "fit": "0e275586ec79fccfd11c48f6355c16eee2cb45dc7bfff805c0cb2dc249395ad7",
+        "oof": "744660857765f2a06de7321ef84519b7d6061766e7191015ec82c59ee6a06542"
+      },
+      "fit_shots": 180193,
+      "assessment_shots": 45065,
+      "inner_ordered_keys_sha256": [
+        {
+          "fit": "226e6d2747e1a9c60b418e167dfdf5ea17eec5eac9bc206ed717327f3051740d",
+          "calibration": "4a83b6c8093c7e3cc3e90aec34c41a8ed3a225bab42a8acfbd649fdf409a2b33"
+        },
+        {
+          "fit": "5c9a8f58d79e03fb54f8e13ebd08a408898497c87b0266d5f338060806e4b46a",
+          "calibration": "1ab8625555dde04c59558c84fdb1d25aa484c95d5e2092226f3414ec1ab75fce"
+        },
+        {
+          "fit": "91468c7e5158ab61817a87b0cff8107536da17bd89c33e88438e9cf8277b967a",
+          "calibration": "415a5688ddf18f50b86df3a4cfaaaff9636e032062c09442254abe1ab44e30d1"
+        },
+        {
+          "fit": "b44b9033399f0fe71c36884978fad6eaa5ee8479cfed3788f02e1b42192600dc",
+          "calibration": "066c96aff8a9ef05c44133b5f072e73c4f12492fb45558091b07cb76ce0ee04e"
+        },
+        {
+          "fit": "cf69fca142854e5e8e68159680cf0603f4a8c0897f69f2d40b560744abe06879",
+          "calibration": "c2896baef137cf9f551141c5b996636db93a8ce8c99e9e717086f07f59573425"
+        }
+      ]
+    }
+  ],
+  "scores_sha256": "e9bb551069476b565ed4619c1ef71072520d7f76ccd86508be5117c528ec55d2"
+}

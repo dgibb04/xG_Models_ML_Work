@@ -8,3 +8,4 @@
 - Younggren & Younggren, xG review (2020): https://docs.google.com/presentation/d/1lT3Iafa2QWpf0JwdzG8voc0BgVVjHFFf/htmlpresent
 - HockeyStats xG methodology: https://hockeystats.com/methodology/expected-goals
 - Noel (2025): https://arxiv.org/abs/2511.07703
+- Robberechts & Davis (2020), data availability and calibration in xG models: https://dtai.cs.kuleuven.be/sports/blog/how-data-availability-affects-the-ability-to-learn-good-xg-models

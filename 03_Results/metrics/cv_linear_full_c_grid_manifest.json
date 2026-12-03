@@ -1,0 +1,49 @@
+{
+  "command": [
+    "python",
+    "01_Code/02_models/cross_validate_linear_grid.py",
+    "--run-id",
+    "linear_full_c_grid",
+    "--c",
+    "0.001",
+    "0.01",
+    "0.1"
+  ],
+  "code_sha256": {
+    "01_Code/02_models/cross_validate_linear_grid.py": "e6a58f132e890810b7a8de59663eeab677c2d6894f8ee00d45082e143305dec2",
+    "01_Code/02_models/cross_validate.py": "ddfc2c7886bbb2b6b18c44968abdfdd82245a94f2b39666b997f4e8c1c5a592e",
+    "01_Code/02_models/cross_validate_linear_full.py": "1c9da7dae8e101b0e800981cb242820634fa8099eb7d316d26a21b30554bfd8f",
+    "xg_utils/config.py": "37e10cd30178e0172f57cc74f03e607446de69579afd22a2c8cfc15b05871e8f",
+    "xg_utils/cross_validation.py": "e16de4a2912f584ab49157c298608c98cf42f3aa4fa6f445e18c65b73455fe0d",
+    "xg_utils/data.py": "de2854cb934029a3afe5ed859e92d268e2b9eb1d77c47a9a348152cb1147a728",
+    "xg_utils/features.py": "0110b79b1488e89a6a114f02683228fd01c2b69daa125aefc61dc85dde269027",
+    "xg_utils/metrics.py": "b051fe66c0db1cc143a7cde7cfb023bfa651cfc7ce41cfc5f5a30682ad050f38",
+    "xg_utils/svm_diagnostics.py": "08c0e9aa7620d5ed97667fb4af1f3a7c06ec1cf244454746d5ebb91af2322cea"
+  },
+  "source": {
+    "file": "shots_2021-2025.zip",
+    "sha256": "a0f0a3c1b313b21a346731ae4b794bdd8582248fb3b9412e17b8d5f299744711"
+  },
+  "python": "3.13.12",
+  "dependencies": {
+    "numpy": "2.5.5",
+    "pandas": "3.0.1",
+    "scipy": "1.18.1",
+    "scikit-learn": "1.9.1",
+    "threadpoolctl": "3.8.0"
+  },
+  "seed": 4451,
+  "candidates": {
+    "linear_full_c0.001": 0.001,
+    "linear_full_c0.01": 0.01,
+    "linear_full_c0.1": 0.1
+  },
+  "reference_sha256": {
+    "03_Results/metrics/cv_linear_full_reference_manifest.json": "c70d6692a6789839bfd59c525633b93ce2138722a49712cffb452b82472fcfde",
+    "03_Results/metrics/cv_linear_full_reference_summary.csv": "d7d0f2a83a29c898b97abea52ca90d194705137931f674661d43eabfa9f43604"
+  },
+  "calibration": "sigmoid on five inner game-grouped out-of-fold margins",
+  "scores_file": "02_Data/processed/experiments/cv_linear_full_c_grid_scores.csv.gz",
+  "scores_sha256": "cf48df57563c667322f1c2cbca52d0fa2275321d26a95362678254f71d56fd1e",
+  "elapsed_seconds": 310.0614104999986
+}

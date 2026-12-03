@@ -1,0 +1,3 @@
+model,kernel,C,effective_gamma,degree,coef0,fit_goals,support_vectors,support_goals,support_non_goals,bounded_support_goals,bounded_support_non_goals,intercept,platt_a,platt_b,margin_slope_sign,fit_seconds
+rbf_initial,rbf,4.00000000,0.12500000,,,1329,6315,1329,4986,1067,180,-0.89986424,-1.04123032,1.51029606,goals rank higher,3.74848790
+polynomial_svm_degree_2,poly,1.00000000,0.03125000,2.00000000,1.00000000,1329,7566,1329,6237,1328,351,-1.00202218,0.64586825,3.26906914,goals rank lower,30.92741400

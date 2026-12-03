@@ -2,6 +2,7 @@
 
 from dataclasses import dataclass
 from hashlib import sha256
+from time import perf_counter
 
 import numpy as np
 import pandas as pd
@@ -15,6 +16,7 @@ from xg_utils import config
 from xg_utils.features import FLAGS, GAME_KEYS, GEOMETRY, KEYS, NUMERIC, TARGET, category_levels, encode, feature_columns
 from xg_utils.metrics import evaluate
 from xg_utils.svm_diagnostics import score_svm_cohort
+from xg_utils.tracking import tracking_metrics
 
 N_FOLDS = 5
 CALIBRATION_GAME_FRACTION = 0.2
@@ -105,6 +107,29 @@ def assert_disjoint_games(cohorts):
         seen.update(games)
 
 
+def svm_internals(model, calibrated, fit_target):
+    """Record the Platt sigmoid and, for kernel SVMs, how many goals sit at the C bound."""
+    calibrator = calibrated.calibrated_classifiers_[0].calibrators[0]
+    # P(goal) = 1 / (1 + exp(a * margin + b)); a > 0 means higher margins get lower probabilities.
+    info = {"platt_a": float(calibrator.a_), "platt_b": float(calibrator.b_)}
+    if hasattr(model, "support_"):
+        support_goal = np.asarray(fit_target)[model.support_] == 1
+        bounded = np.isclose(np.abs(model.dual_coef_[0]), model.C * np.abs(
+            np.where(support_goal, *_class_weights(model))), rtol=1e-6)
+        info.update({
+            "support_vectors": len(model.support_),
+            "support_goals": int(support_goal.sum()),
+            "bounded_support_goals": int((bounded & support_goal).sum()),
+        })
+    return info
+
+
+def _class_weights(model):
+    """Return the (goal, non-goal) multipliers SVC applied to C."""
+    weights = dict(zip(model.classes_, model.class_weight_))
+    return weights.get(1, 1.0), weights.get(0, 1.0)
+
+
 def evaluate_candidates(shots, spec, candidates, protocol="grouped", scaling="all", drop_features=()):
     """Return per-fold metrics, per-shot predictions and reproducible cohort fingerprints."""
     metrics, predictions, fold_provenance = [], [], []
@@ -125,13 +150,20 @@ def evaluate_candidates(shots, spec, candidates, protocol="grouped", scaling="al
                 for role, rows in cohorts.items()
             },
         })
+        outer_rate = shots.iloc[outer_fit][TARGET].mean()
         for candidate, params in candidates.items():
+            started = perf_counter()
             model = clone(spec.estimator).set_params(**params).fit(frames["fit"], fit[TARGET])
+            run_info = {"fit_seconds": perf_counter() - started, "outer_training_goal_rate": outer_rate}
             calibrated = model
             if calibration is not None:
+                started = perf_counter()
                 calibrated = CalibratedClassifierCV(FrozenEstimator(model), method="sigmoid")
                 calibrated.fit(frames["calibration"], calibration[TARGET])
+                run_info["calibration_seconds"] = perf_counter() - started
+                run_info.update(svm_internals(model, calibrated, fit[TARGET]))
             for role, rows in cohorts.items():
+                started = perf_counter()
                 prob = calibrated.predict_proba(frames[role])[:, 1]
                 if calibration is None:
                     values = evaluate(rows[TARGET], prob)
@@ -140,11 +172,15 @@ def evaluate_candidates(shots, spec, candidates, protocol="grouped", scaling="al
                         predictions.append(rows[KEYS + [TARGET]].assign(split=role, pred=prob,
                                                                        fold=fold, candidate=candidate))
                 else:
-                    scores, values = score_svm_cohort(rows, role, model.decision_function(frames[role]), prob)
+                    margins = model.decision_function(frames[role])
+                    scores, values = score_svm_cohort(rows, role, margins, prob)
                     scores = scores.rename(columns={"calibrated_xg": "pred"})
                     predictions.append(scores.assign(fold=fold, candidate=candidate))
                     values.pop("split")
-                metrics.append({"candidate": candidate, "fold": fold, "split": role, **values})
+                    values["share_positive_margin"] = float((margins > 0).mean())
+                values["score_seconds"] = perf_counter() - started
+                values.update(tracking_metrics(rows[TARGET], prob, outer_rate))
+                metrics.append({"candidate": candidate, "fold": fold, "split": role, **values, **run_info})
         print(f"Completed {protocol} fold {fold} for {len(candidates)} candidate(s).", flush=True)
     return pd.DataFrame(metrics), pd.concat(predictions, ignore_index=True), fold_provenance
 

@@ -64,3 +64,24 @@ Each run writes aggregate and fold metrics plus a manifest under `03_Results/met
 
 The first grouped runs replayed fixed logistic and linear SVM settings to verify the protocol. All three assessed the same 225,258 development shots. The sampled logistic and linear SVM also used the same fitting shots within each fold. Their pooled log loss was 0.21857 and 0.21923, respectively. Full-cohort logistic reached 0.21746 with a larger training budget per fold. These checks use development folds while the older tables use the separate 2025–26 season. [Matched logistic](03_Results/metrics/cv_logistic_matched_reference_summary.csv) · [Linear SVM](03_Results/metrics/cv_linear_reference_summary.csv) · [Full-cohort logistic](03_Results/metrics/cv_logistic_reference_summary.csv)
 
+The full-data linear SVM reference at `C=1` used the exact fitting and assessment shot IDs from full-cohort logistic in all five folds. Its Platt calibration used five inner game-grouped folds per outer fold, giving each fitting shot one held-out score. The final SVM in each outer fold fit all eligible shots. It scored 0.21803 pooled log loss and 0.75976 ROC AUC, and the run took 101 seconds. Reproduce it with `python 01_Code/02_models/cross_validate_linear_full.py --run-id linear_full_replay`. [Full-data linear SVM results](03_Results/metrics/cv_linear_full_reference_summary.csv) · [Run manifest](03_Results/metrics/cv_linear_full_reference_manifest.json)
+
+The follow-up tested `C=0.001, 0.01, 0.1` on the same outer fitting and assessment shots and inner calibration folds. The sweep took 310 seconds. We selected the saved `C=1` setting, which had the lowest log loss in all five folds. `C=0.1` was about 0.000003 higher per shot, and full-cohort logistic retained the lower pooled log loss of 0.21746. Reproduce the sweep with `python 01_Code/02_models/cross_validate_linear_grid.py --run-id linear_full_c_grid_replay --c 0.001 0.01 0.1`. [Linear grid results](03_Results/metrics/cv_linear_full_c_grid_summary.csv) · [Fold metrics](03_Results/metrics/cv_linear_full_c_grid_folds.csv) · [Run manifest](03_Results/metrics/cv_linear_full_c_grid_manifest.json)
+
+
+## Tracking where models succeed and fail
+
+Every new `cross_validate.py` run also writes `cv_<run-id>_tracking.csv` and `cv_<run-id>_segments.csv`, and its fold metrics gain extra columns. The original summary, fold and score columns are unchanged. All tracking uses predicted probabilities; nothing is converted to a goal/no-goal call.
+
+| Output | What it shows |
+| --- | --- |
+| Skill vs. a constant model | `log_loss_skill` and `brier_skill` compare with predicting the outer-training goal rate for every shot. Raw log loss depends on the goal rate, so skill is the fairer comparison with published models. |
+| Calibration | `calibration_slope` and `calibration_intercept` come from refitting the goal on logit(xG). A slope below 1 means predictions are too extreme, which is typical of overfitting. `calibration_error_10bin` is the shot-weighted gap over ten equal-count bins. |
+| Spread and ranking | xG percentiles (1st–99th) and the share of goals in the top 10% of xG. |
+| Overfitting | Fold-mean gaps between fitting-shot and held-out AUC and log loss. |
+| Runtime | Fit, calibration and scoring seconds per fold and candidate. |
+| SVM internals | Platt slope and intercept, the share of shots with a positive margin, support vectors, and goal support vectors at the C bound. |
+| Segments | AUC, log loss, Brier, xG per goal and calibration slope by manpower, score, period, rebound, rush, shot type and distance band. AUC and slope need at least 20 goals and 20 non-goals. |
+| Review flags | Named warnings such as a reversed ranking, a narrow xG range, a calibration slope outside 0.8–1.25, total xG more than 10% off, a fitting AUC gap above 0.05, or no improvement over the constant model. Run `track_models.py --list-flags` for the definitions. The thresholds are heuristics for review, not pass/fail rules. |
+
+To track runs saved before these outputs existed, or the 2025–26 validation predictions, run `python 01_Code/04_analysis/track_models.py --validation --cv-run <run-id>`. It reads saved scores, never refits, and never overwrites existing CV tracking files. Validation tracking writes `validation_tracking.csv` and `validation_by_segment.csv` and leaves `validation_comparison.csv` and `validation_by_state.csv` untouched.

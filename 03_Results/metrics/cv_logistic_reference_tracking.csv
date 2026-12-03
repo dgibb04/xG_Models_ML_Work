@@ -1,0 +1,2 @@
+run_id,candidate,n_shots,goals,auc,log_loss,brier,xg_per_goal,xg_mean,xg_sd,xg_p01,xg_p10,xg_p50,xg_p90,xg_p99,top_decile_goal_share,top_decile_goal_rate,null_log_loss,log_loss_skill,brier_skill,calibration_intercept,calibration_slope,calibration_error_10bin,fit_minus_oof_auc,oof_minus_fit_log_loss,flags
+logistic_reference,candidate_1,225258,15022,0.76024311,0.21746076,0.05869094,1.00006009,0.06669198,0.06192100,0.00246832,0.00873569,0.04814190,0.15104429,0.27581488,0.29443483,0.19635960,0.24498630,0.11235543,0.05703267,0.00887813,1.00395064,0.00421705,0.00072730,0.00019523,

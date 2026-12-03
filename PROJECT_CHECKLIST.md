@@ -32,17 +32,18 @@ Model leads follow the project guide. Agree on the order of the later models and
     - [x] Replay the original RBF to recover its raw scores. AUC dropped from 0.9847 on fitting shots to 0.6127 on unseen calibration games and 0.6110 on validation. [RBF split metrics](03_Results/metrics/svm_rbf_generalization_metrics.csv)
     - [ ] Compare log loss, ROC AUC, calibration, and runtime. Score every candidate on the same 111,054 validation shots.
     - [ ] For future SVM runs, save raw decision scores and calibrated xG on the fitting, calibration, and validation shots. Compare raw AUC across the splits and compare raw versus calibrated AUC within each split. [Shared scoring helper](xg_utils/svm_diagnostics.py)
-    - [ ] If the linear SVM is competitive, test it on all available fitting games while keeping the calibration games held out. The exact RBF SVM used a subsample because its fitting cost scales at least quadratically with shot count.
+    - [x] Run linear SVM at `C=1` on the same full outer-training folds as logistic. Calibrate on game-grouped inner out-of-fold scores. [Full-data linear SVM result](03_Results/metrics/cv_linear_full_reference_summary.csv)
+    - [x] Compare full-data linear SVM at `C=0.001, 0.01, 0.1, 1` with the same outer and inner folds. Keep `C=1`, which had the lowest pooled log loss. [Linear tuning results](03_Results/metrics/cv_linear_full_c_grid_summary.csv)
     - [ ] Review the matched results before deciding whether to expand the RBF `C` / gamma grid, test balanced class weights, or move on.
 - [ ] **Random forest · Diya**
     - Initial tuning: first grid over number of trees, max depth, and min samples per leaf.
     - Second run: narrow the grid around the best settings.
     - Other considerations: class weights, feature importance plot, calibration check.
-- [ ] **Gradient boosting · Diya**
+- [ ] **Gradient boosting · David**
     - Initial tuning: first grid over learning rate, number of trees, and max depth.
     - Second run: refine around the best settings; add early stopping on validation loss.
     - Other considerations: subsampling rate, feature importance, calibration check.
-- [ ] **MLP · David**
+- [ ] **MLP · Diya**
     - Initial setup: choose architecture (layers, units), activation, and early-stopping rule.
     - Hyperparameter tuning: learning rate, L2 / dropout strength, batch size.
     - Second run: refine around the best settings.
