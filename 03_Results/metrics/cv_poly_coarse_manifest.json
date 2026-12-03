@@ -1,0 +1,304 @@
+{
+  "command": [
+    "python",
+    "01_Code/02_models/cross_validate.py",
+    "--model",
+    "polynomial_svm",
+    "--run-id",
+    "poly_coarse",
+    "--scaling",
+    "continuous",
+    "--candidate",
+    "degree=2,C=0.1,gamma=0.03125,class_weight=balanced",
+    "--candidate",
+    "degree=2,C=1,gamma=0.03125,class_weight=balanced",
+    "--candidate",
+    "degree=2,C=10,gamma=0.03125,class_weight=balanced",
+    "--candidate",
+    "degree=2,C=100,gamma=0.03125,class_weight=balanced",
+    "--candidate",
+    "degree=3,C=0.1,gamma=0.03125,class_weight=balanced",
+    "--candidate",
+    "degree=3,C=1,gamma=0.03125,class_weight=balanced",
+    "--candidate",
+    "degree=3,C=10,gamma=0.03125,class_weight=balanced",
+    "--candidate",
+    "degree=3,C=100,gamma=0.03125,class_weight=balanced"
+  ],
+  "git_head_at_run": "e4fff9c5946ca1bbdafbaa3b686a7913d7dbd29e",
+  "code_sha256": {
+    "01_Code/02_models/cross_validate.py": "75cc8d9ef3e357a380a1129b2276fa9280f4ff96d33c172802ec4cc988e2b78e",
+    "xg_utils/config.py": "37e10cd30178e0172f57cc74f03e607446de69579afd22a2c8cfc15b05871e8f",
+    "xg_utils/cross_validation.py": "9607c14a73e3f57105e3902d77582d6f5892a945ff51bd43b9fbd2edc8cd252e",
+    "xg_utils/data.py": "de2854cb934029a3afe5ed859e92d268e2b9eb1d77c47a9a348152cb1147a728",
+    "xg_utils/features.py": "0110b79b1488e89a6a114f02683228fd01c2b69daa125aefc61dc85dde269027",
+    "xg_utils/metrics.py": "b051fe66c0db1cc143a7cde7cfb023bfa651cfc7ce41cfc5f5a30682ad050f38",
+    "xg_utils/svm_diagnostics.py": "08c0e9aa7620d5ed97667fb4af1f3a7c06ec1cf244454746d5ebb91af2322cea",
+    "xg_utils/tracking.py": "a85451af69caebc2a7676b0a87e16b5dd5e47ec9c753faa3254a3f163449f13c"
+  },
+  "source": {
+    "file": "shots_2021-2025.zip",
+    "sha256": "a0f0a3c1b313b21a346731ae4b794bdd8582248fb3b9412e17b8d5f299744711"
+  },
+  "development_seasons": [
+    2023,
+    2024
+  ],
+  "seed": 4451,
+  "python": "3.13.12",
+  "dependencies": {
+    "numpy": "2.5.5",
+    "pandas": "3.0.1",
+    "scipy": "1.18.1",
+    "scikit-learn": "1.9.1",
+    "threadpoolctl": "3.8.0"
+  },
+  "model": "polynomial_svm",
+  "protocol": "grouped",
+  "scaling": "continuous",
+  "dropped_features": [],
+  "fit_shots_per_fold": 20000,
+  "calibration_shots_per_fold": 5000,
+  "reserved_calibration_game_fraction": 0.2,
+  "candidates": {
+    "candidate_1": {
+      "C": 0.1,
+      "break_ties": false,
+      "cache_size": 2000,
+      "class_weight": "balanced",
+      "coef0": 1,
+      "decision_function_shape": "ovr",
+      "degree": 2,
+      "gamma": 0.03125,
+      "kernel": "poly",
+      "max_iter": 2000000,
+      "probability": "deprecated",
+      "random_state": null,
+      "shrinking": true,
+      "tol": 0.001,
+      "verbose": false
+    },
+    "candidate_2": {
+      "C": 1,
+      "break_ties": false,
+      "cache_size": 2000,
+      "class_weight": "balanced",
+      "coef0": 1,
+      "decision_function_shape": "ovr",
+      "degree": 2,
+      "gamma": 0.03125,
+      "kernel": "poly",
+      "max_iter": 2000000,
+      "probability": "deprecated",
+      "random_state": null,
+      "shrinking": true,
+      "tol": 0.001,
+      "verbose": false
+    },
+    "candidate_3": {
+      "C": 10,
+      "break_ties": false,
+      "cache_size": 2000,
+      "class_weight": "balanced",
+      "coef0": 1,
+      "decision_function_shape": "ovr",
+      "degree": 2,
+      "gamma": 0.03125,
+      "kernel": "poly",
+      "max_iter": 2000000,
+      "probability": "deprecated",
+      "random_state": null,
+      "shrinking": true,
+      "tol": 0.001,
+      "verbose": false
+    },
+    "candidate_4": {
+      "C": 100,
+      "break_ties": false,
+      "cache_size": 2000,
+      "class_weight": "balanced",
+      "coef0": 1,
+      "decision_function_shape": "ovr",
+      "degree": 2,
+      "gamma": 0.03125,
+      "kernel": "poly",
+      "max_iter": 2000000,
+      "probability": "deprecated",
+      "random_state": null,
+      "shrinking": true,
+      "tol": 0.001,
+      "verbose": false
+    },
+    "candidate_5": {
+      "C": 0.1,
+      "break_ties": false,
+      "cache_size": 2000,
+      "class_weight": "balanced",
+      "coef0": 1,
+      "decision_function_shape": "ovr",
+      "degree": 3,
+      "gamma": 0.03125,
+      "kernel": "poly",
+      "max_iter": 2000000,
+      "probability": "deprecated",
+      "random_state": null,
+      "shrinking": true,
+      "tol": 0.001,
+      "verbose": false
+    },
+    "candidate_6": {
+      "C": 1,
+      "break_ties": false,
+      "cache_size": 2000,
+      "class_weight": "balanced",
+      "coef0": 1,
+      "decision_function_shape": "ovr",
+      "degree": 3,
+      "gamma": 0.03125,
+      "kernel": "poly",
+      "max_iter": 2000000,
+      "probability": "deprecated",
+      "random_state": null,
+      "shrinking": true,
+      "tol": 0.001,
+      "verbose": false
+    },
+    "candidate_7": {
+      "C": 10,
+      "break_ties": false,
+      "cache_size": 2000,
+      "class_weight": "balanced",
+      "coef0": 1,
+      "decision_function_shape": "ovr",
+      "degree": 3,
+      "gamma": 0.03125,
+      "kernel": "poly",
+      "max_iter": 2000000,
+      "probability": "deprecated",
+      "random_state": null,
+      "shrinking": true,
+      "tol": 0.001,
+      "verbose": false
+    },
+    "candidate_8": {
+      "C": 100,
+      "break_ties": false,
+      "cache_size": 2000,
+      "class_weight": "balanced",
+      "coef0": 1,
+      "decision_function_shape": "ovr",
+      "degree": 3,
+      "gamma": 0.03125,
+      "kernel": "poly",
+      "max_iter": 2000000,
+      "probability": "deprecated",
+      "random_state": null,
+      "shrinking": true,
+      "tol": 0.001,
+      "verbose": false
+    }
+  },
+  "folds": [
+    {
+      "fold": 1,
+      "cohorts": {
+        "fit": {
+          "shots": 20000,
+          "games": 1679,
+          "ordered_keys_sha256": "f7e4ead9ae3320f4e4a62f3163384db5deb3cfae1fb2920dbf941a607fdb950a"
+        },
+        "oof": {
+          "shots": 45059,
+          "games": 525,
+          "ordered_keys_sha256": "60aea8311a54db701c2fbf18eb079148cb9204a5f51fbd3d9175ede166308955"
+        },
+        "calibration": {
+          "shots": 5000,
+          "games": 420,
+          "ordered_keys_sha256": "a571c395fa4c220af6c5a6625d6d883cce0de916699d6b3bd6f788350314dece"
+        }
+      }
+    },
+    {
+      "fold": 2,
+      "cohorts": {
+        "fit": {
+          "shots": 20000,
+          "games": 1680,
+          "ordered_keys_sha256": "d4a44fac8ef1eaadb6efd92a5ce70fd1f1944229b8ff0865a4c57ac657a43f24"
+        },
+        "oof": {
+          "shots": 45010,
+          "games": 524,
+          "ordered_keys_sha256": "6b0fbacf0cb38b464dd9de358f27433e1380ab192ff86e492de6176450d122ca"
+        },
+        "calibration": {
+          "shots": 5000,
+          "games": 420,
+          "ordered_keys_sha256": "86f3383506e82275cd590fa43d674f24b709e24a6313212f2e30a59a535ed922"
+        }
+      }
+    },
+    {
+      "fold": 3,
+      "cohorts": {
+        "fit": {
+          "shots": 20000,
+          "games": 1679,
+          "ordered_keys_sha256": "0227bd86bfe0cdb1058729b3cec2662dee13d8fd3833cb5bb1ca37130cc518d9"
+        },
+        "oof": {
+          "shots": 45068,
+          "games": 525,
+          "ordered_keys_sha256": "82a337b3bbbccef26edb860e9a5529dedd792cb3cf9bae864f227f7f967bc68f"
+        },
+        "calibration": {
+          "shots": 5000,
+          "games": 420,
+          "ordered_keys_sha256": "800dd55c491121f70f791c624acbd5a0bc791a2ab673f179b84ef4afa1ceeb35"
+        }
+      }
+    },
+    {
+      "fold": 4,
+      "cohorts": {
+        "fit": {
+          "shots": 20000,
+          "games": 1679,
+          "ordered_keys_sha256": "85bdfb47b967cbdb0675f4eba798cf01828475fd73cd90f5c3e4310b7ce201e1"
+        },
+        "oof": {
+          "shots": 45056,
+          "games": 525,
+          "ordered_keys_sha256": "a8522294998a8fd9150513dd4d6b2044b8cc6886dbf30fd1ff28ca515338fb9a"
+        },
+        "calibration": {
+          "shots": 5000,
+          "games": 420,
+          "ordered_keys_sha256": "3c7ed564e28b0918bba8352f72e58234e5e325d07e6ccb0c5abaf4d19c14eca9"
+        }
+      }
+    },
+    {
+      "fold": 5,
+      "cohorts": {
+        "fit": {
+          "shots": 20000,
+          "games": 1679,
+          "ordered_keys_sha256": "8bd748b3aca39b30c3b2a48e0626d549130d7a00fe8b32f75f63a655767f4697"
+        },
+        "oof": {
+          "shots": 45065,
+          "games": 525,
+          "ordered_keys_sha256": "744660857765f2a06de7321ef84519b7d6061766e7191015ec82c59ee6a06542"
+        },
+        "calibration": {
+          "shots": 5000,
+          "games": 420,
+          "ordered_keys_sha256": "e4e3b9c2fa918e8e6b2f3e3054ea4426fe30ba9519bb1dae3bbdaf7425701451"
+        }
+      }
+    }
+  ],
+  "scores_sha256": "3d42b220cbb275cee10cc0fe24c15de4eb8fe9abe648d9ae130465f155b5be19"
+}

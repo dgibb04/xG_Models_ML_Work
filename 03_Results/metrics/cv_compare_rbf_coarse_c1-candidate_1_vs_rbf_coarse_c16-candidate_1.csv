@@ -1,0 +1,6 @@
+fold,log_loss_challenger,log_loss_reference,difference,challenger,reference,n_shots,log_loss_difference,interval_low,interval_high,folds_improved,folds,meets_improvement_rule
+1,0.21955404,0.21733735,0.00221669,rbf_coarse_c1:candidate_1,rbf_coarse_c16:candidate_1,225258,0.00189050,0.00165196,0.00214117,0,5,False
+2,0.22116894,0.21920463,0.00196430,rbf_coarse_c1:candidate_1,rbf_coarse_c16:candidate_1,225258,0.00189050,0.00165196,0.00214117,0,5,False
+3,0.22019197,0.21811362,0.00207835,rbf_coarse_c1:candidate_1,rbf_coarse_c16:candidate_1,225258,0.00189050,0.00165196,0.00214117,0,5,False
+4,0.21879212,0.21730775,0.00148437,rbf_coarse_c1:candidate_1,rbf_coarse_c16:candidate_1,225258,0.00189050,0.00165196,0.00214117,0,5,False
+5,0.21861477,0.21690596,0.00170881,rbf_coarse_c1:candidate_1,rbf_coarse_c16:candidate_1,225258,0.00189050,0.00165196,0.00214117,0,5,False

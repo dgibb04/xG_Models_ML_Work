@@ -40,6 +40,8 @@ Peer-reviewed papers are marked **(peer-reviewed)**. Other sources are practitio
 - Platt (1999), *Probabilistic Outputs for Support Vector Machines*: https://home.cs.colorado.edu/~mozer/Teaching/syllabi/6622/papers/Platt1999.pdf. The sigmoid calibration used for every SVM.
 - Niculescu-Mizil & Caruana (2005), *Predicting Good Probabilities with Supervised Learning*, ICML **(peer-reviewed)**: https://www.cs.cornell.edu/~alexn/papers/calibration.icml05.crc.rev3.pdf. Raw scores from SVMs and boosted trees need calibration before they can be used as probabilities. Check the paper's specific results before quoting them.
 - scikit-learn SVC computational notes: https://scikit-learn.org/stable/modules/generated/sklearn.svm.SVC.html. Kernel SVM fit time grows at least quadratically with the number of shots, the reason for 20,000-shot fitting samples.
+- Williams & Seeger (2000), *Using the Nyström Method to Speed Up Kernel Machines*, NIPS 13 **(peer-reviewed)**: https://papers.nips.cc/paper/1866-using-the-nystrom-method-to-speed-up-kernel-machines. Approximates the kernel matrix from a subset of landmark shots, so a linear SVM can stand in for an RBF SVM on the full data.
+- Rahimi & Recht (2007), *Random Features for Large-Scale Kernel Machines*, NIPS 20 **(peer-reviewed)**: https://papers.nips.cc/paper/3182-random-features-for-large-scale-kernel-machines. Random Fourier features approximate the RBF kernel so fast linear methods can train on large datasets. An alternative to Nyström.
 
 ## Validation and model selection
 
