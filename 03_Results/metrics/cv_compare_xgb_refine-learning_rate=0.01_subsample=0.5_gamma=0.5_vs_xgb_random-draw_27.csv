@@ -1,0 +1,6 @@
+fold,log_loss_challenger,log_loss_reference,difference,challenger,reference,n_shots,log_loss_difference,interval_low,interval_high,folds_improved,folds,meets_improvement_rule
+1,0.20930961,0.20937210,-0.00006249,xgb_refine:learning_rate=0.01_subsample=0.5_gamma=0.5,xgb_random:draw_27,225258,-0.00005531,-0.00013210,0.00002269,4,5,False
+2,0.21160274,0.21163329,-0.00003055,xgb_refine:learning_rate=0.01_subsample=0.5_gamma=0.5,xgb_random:draw_27,225258,-0.00005531,-0.00013210,0.00002269,4,5,False
+3,0.21027965,0.21033551,-0.00005586,xgb_refine:learning_rate=0.01_subsample=0.5_gamma=0.5,xgb_random:draw_27,225258,-0.00005531,-0.00013210,0.00002269,4,5,False
+4,0.20773490,0.20788873,-0.00015383,xgb_refine:learning_rate=0.01_subsample=0.5_gamma=0.5,xgb_random:draw_27,225258,-0.00005531,-0.00013210,0.00002269,4,5,False
+5,0.20864941,0.20862321,0.00002620,xgb_refine:learning_rate=0.01_subsample=0.5_gamma=0.5,xgb_random:draw_27,225258,-0.00005531,-0.00013210,0.00002269,4,5,False
