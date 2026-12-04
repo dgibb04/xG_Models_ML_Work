@@ -10,9 +10,11 @@ STRENGTH_STATES = ("even", "advantage", "disadvantage")
 def strength_states(features):
     """Label each shot even, advantage (power play) or disadvantage (short-handed) from raw skater counts."""
     shooting, defending = (features[col].to_numpy() for col in SKATER_COLUMNS)
-    counts = np.concatenate([shooting, defending])
-    if not (np.isin(counts, [3, 4, 5, 6]).all()):
-        raise ValueError("Strength states need unscaled skater counts of 3 to 6. Run with --scaling none.")
+    counts = np.concatenate([shooting, defending]).astype(float)
+    # Scaled counts are not whole numbers of at least one. The raw data has a few unusual counts
+    # (for example 7 against 5), so check the form of the values rather than a fixed range.
+    if not ((counts >= 1).all() and (counts == np.round(counts)).all()):
+        raise ValueError("Strength states need unscaled skater counts (whole numbers). Run with --scaling none.")
     return np.select([shooting > defending, shooting < defending], ["advantage", "disadvantage"], default="even")
 
 

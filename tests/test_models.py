@@ -64,6 +64,11 @@ class StrengthStateModelTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             StrengthStateModel(self.base).fit(scaled, self.y)
 
+    def test_accepts_unusual_raw_counts(self):
+        # The development data has two shots recorded as 7 skaters against 5.
+        unusual = pd.DataFrame({"shootingSkaters": [7, 6, 3], "defendingSkaters": [5, 6, 4]})
+        self.assertEqual(list(strength_states(unusual)), ["advantage", "even", "disadvantage"])
+
 
 if __name__ == "__main__":
     unittest.main()
