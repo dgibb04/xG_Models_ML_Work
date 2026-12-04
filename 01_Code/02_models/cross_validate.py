@@ -14,6 +14,7 @@ import subprocess
 import sys
 
 import pandas as pd
+from sklearn.ensemble import RandomForestClassifier
 from sklearn.linear_model import LogisticRegression
 from sklearn.naive_bayes import GaussianNB
 from sklearn.svm import LinearSVC, SVC
@@ -36,6 +37,9 @@ MODELS = {
     "logistic": ModelSpec(LogisticRegression(C=0.1, max_iter=1000)),
     "logistic_matched": ModelSpec(LogisticRegression(C=0.1, max_iter=1000), fit_shots=20_000),
     "gaussian_nb": ModelSpec(GaussianNB(var_smoothing=10)),
+    "random_forest": ModelSpec(RandomForestClassifier(
+        n_estimators=500, n_jobs=4, random_state=config.RANDOM_STATE,
+    )),
     "linear_svm": ModelSpec(LinearSVC(C=1, max_iter=10_000, random_state=config.RANDOM_STATE),
                            fit_shots=20_000, calibration_shots=5_000),
     "rbf_svm": ModelSpec(SVC(C=4, gamma=0.125, cache_size=KERNEL_CACHE_MB, max_iter=KERNEL_MAX_ITER),
