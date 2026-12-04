@@ -1,6 +1,6 @@
 # xG project checklist
 
-**SVM Stage 3 done; Stage 4 running.** At 50,000 fitting shots, the RBF SVM beats full-data logistic in every fold. Every model follows the shared [tuning protocol](VALIDATION_PLAN.md#tuning-protocol-for-every-model). SVM runs made before it are exploratory. The RBF SVM at `C=16, gamma=2^-9` is the first kernel setting to beat both matched references. All overnight runs are done. Next: the full-data approximation code for Stage 4.
+**SVMs paused at Stage 4; gradient boosting next.** Remaining SVM work: the full-data polynomial (explicit degree-2 features) and Stage 5 validation, which will score all locked models together. At 50,000 fitting shots, the RBF SVM beats full-data logistic in every fold. Every model follows the shared [tuning protocol](VALIDATION_PLAN.md#tuning-protocol-for-every-model). SVM runs made before it are exploratory. The RBF SVM at `C=16, gamma=2^-9` is the first kernel setting to beat both matched references. All overnight runs are done. Next: the full-data approximation code for Stage 4.
 
 ## Completed
 
@@ -60,7 +60,7 @@ Model leads follow the project guide. Agree on the order of the later models and
             - [x] Polynomial at 50k (`poly_50k`): 0.21754 log loss, 0.759 AUC, calibration slope 1.00. It beats logistic at 50k (−0.00044, 5 of 5 folds) and itself at 20k (−0.00121, 5 of 5), ties full-data logistic (+0.00008, 2 of 5) and trails the RBF at 50k (+0.00053, 0 of 5). [Polynomial 50k](03_Results/metrics/cv_poly_50k_tracking.csv)
         - [ ] Exact fit at 100,000 shots.
             - [x] **Polynomial at 100k (`poly_100k`): 0.21669 log loss, 0.763 AUC, calibration slope 0.99 — the best model so far.** It beats itself at 50k (−0.00085), full-data logistic (−0.00077) and the RBF at 50k (−0.00032), each in 5 of 5 folds. About 18 minutes per fold: 10 minutes to fit, 5 to score the fitting shots and 3 to score held-out shots. [Polynomial 100k](03_Results/metrics/cv_poly_100k_tracking.csv)
-            - [ ] RBF at 100k (`rbf_100k`): stopped by the 4-hour limit during fold 5 (about 50 minutes per fold), so it wrote no results. Rerun with a longer limit, or score only a sample of the fitting shots to save time.
+            - [ ] RBF at 100k (`rbf_100k`): stopped by the 4-hour limit during fold 5 (about 50 minutes per fold), so it wrote no results. **Deferred:** a rerun needs about 4–5 hours of compute. The RBF led at 20k and 50k; the polynomial overtook it only at 100k, where the RBF was not run. Report it that way, and treat the compute cost itself as a finding. Revisit with Nyström features only if needed.
         - [ ] Full-data approximation: Nyström features for the RBF and explicit degree-2 features for the polynomial, each with a balanced linear SVM and Platt calibration. Needs new model entries in `cross_validate.py`.
     - [ ] Stage 5: lock the SVM settings, score the 2025–26 validation season once, and write up the SVM section.
 - [ ] **Random forest · Diya**
@@ -68,9 +68,15 @@ Model leads follow the project guide. Agree on the order of the later models and
     - Second run: narrow the search around the best settings.
     - Other considerations: no class weights unless recalibrated, feature importance plot, calibration check.
 - [ ] **Gradient boosting · David**
-    - Initial tuning: about 12 random draws over learning rate, max depth, min child weight and subsample. Choose the number of trees by early stopping on held-out games within each fold. See the [protocol row](VALIDATION_PLAN.md#search-plan-by-model).
-    - Second run: refine around the best settings.
-    - Other considerations: subsampling rate, feature importance, calibration check.
+    - Plan: XGBoost on all fitting shots in each fold, following the [stages for every model](VALIDATION_PLAN.md#stages-for-every-model) and the [protocol row](VALIDATION_PLAN.md#search-plan-by-model). The reference is full-data logistic (`logistic_reference`, 0.21746 log loss), with the best SVM for context. Public hockey models put XGBoost about 0.01 AUC above logistic (0.776 vs. 0.766 in the Younggren review), so expect a modest gain.
+    - [ ] Build: add an `xgboost` model entry to `cross_validate.py` with early stopping on the held-out 20% of games in each fold, and a test. Existing models must give identical results.
+    - [ ] Stage 0 smoke test (`xgb_smoke`): XGBoost defaults (`learning_rate=0.1, max_depth=6`). Check the run time, the number of trees early stopping picks and the calibration slope. About 5 minutes.
+    - [ ] Stage 1 setup screen (`xgb_setup`): `max_delta_step` 0 vs. 1 at the smoke-test setting. No class weights: the XGBoost notes say reweighting breaks probabilities. If the calibration slope is far from 1 here, decide on calibration before Stage 2. About 10 minutes.
+    - [ ] Stage 2 coarse search (`xgb_random`): 24 random draws with a recorded seed over `learning_rate`, `max_depth`, `min_child_weight`, `subsample` and `colsample_bytree`. Compare the best draw with full-data logistic under the improvement rule; if it does not win, report that and stop. About 1–1.5 hours.
+    - [ ] Stage 3 refinement (`xgb_refine`): about 6 points around the best draw, including one step past any edge of the range. Only if Stage 2 passed. About 30 minutes.
+    - [ ] Stage 4 variant (`xgb_by_strength`): separate even-strength, power-play and short-handed models at the locked setting, each with its own early stopping. The short-handed model has only about 390 development goals. Keep it only if it meets the improvement rule against the single model; report the power-play AUC and calibration slope either way. Needs a small wrapper that fits one model per strength state, plus a test. About 30 minutes.
+    - [ ] Stage 5: lock the setting and score 2025–26 once, together with the locked SVMs and logistic.
+    - Report: feature importance, calibration curve, segment results (especially power play and rebounds) and the number of trees per fold.
 - [ ] **MLP · Diya**
     - Initial setup: continuous-only scaling and early stopping on held-out games. See the [protocol row](VALIDATION_PLAN.md#search-plan-by-model).
     - Hyperparameter tuning: about 12 draws over architecture, learning rate and L2 strength.
