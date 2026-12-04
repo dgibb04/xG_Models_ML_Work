@@ -25,6 +25,7 @@ from xg_utils import config
 from xg_utils.cross_validation import CALIBRATION_GAME_FRACTION, ModelSpec, evaluate_candidates, summarize_candidates
 from xg_utils.data import load_model_split
 from xg_utils.features import GEOMETRY, KEYS, NUMERIC, TARGET, prepare_shots, read_shots
+from xg_utils.models import StrengthStateModel
 from xg_utils.tracking import cv_tracking_table, join_segment_columns, segment_table
 
 # Kernel SVMs stop at this many solver iterations and record that they did not converge.
@@ -55,6 +56,13 @@ MODELS = {
         max_depth=6, objective="binary:logistic", eval_metric="logloss", tree_method="hist",
         n_jobs=BOOSTING_THREADS, random_state=config.RANDOM_STATE,
     ), early_stopping=True),
+    # One XGBoost model per strength state. Needs --scaling none so the raw skater counts can route shots.
+    # Set the shared settings with estimator__ prefixes, e.g. --candidate estimator__max_depth=4.
+    "xgboost_by_strength": ModelSpec(StrengthStateModel(XGBClassifier(
+        n_estimators=BOOSTING_MAX_TREES, early_stopping_rounds=BOOSTING_PATIENCE, learning_rate=0.1,
+        max_depth=6, objective="binary:logistic", eval_metric="logloss", tree_method="hist",
+        n_jobs=BOOSTING_THREADS, random_state=config.RANDOM_STATE,
+    )), early_stopping=True),
 }
 
 
@@ -191,8 +199,8 @@ def main():
     except (OSError, subprocess.CalledProcessError):
         revision = None
     code = [path, *(config.ROOT / "xg_utils" / name for name in (
-        "config.py", "cross_validation.py", "data.py", "features.py", "metrics.py", "svm_diagnostics.py",
-        "tracking.py",
+        "config.py", "cross_validation.py", "data.py", "features.py", "metrics.py", "models.py",
+        "svm_diagnostics.py", "tracking.py",
     ))]
     manifest = {
         "command": ["python", path.relative_to(config.ROOT).as_posix(), *sys.argv[1:]],
@@ -225,7 +233,8 @@ def main():
         frame.to_csv(outputs[name], mode="x", index=False, float_format="%.8f" if name != "scores" else None)
     manifest["scores_sha256"] = checksum(outputs["scores"])
     with outputs["manifest"].open("x", encoding="utf-8") as stream:
-        json.dump(manifest, stream, indent=2)
+        # default=str records nested estimators (e.g. inside StrengthStateModel) by their settings.
+        json.dump(manifest, stream, indent=2, default=str)
         stream.write("\n")
     print(summary.to_string(index=False))
     print(tracking[["candidate", "log_loss_skill", "calibration_slope", "fit_minus_oof_auc", "flags"]]
