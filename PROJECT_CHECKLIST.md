@@ -58,6 +58,9 @@ Model leads follow the project guide. Agree on the order of the later models and
             - [x] Reproducibility check: the same setting in two separate runs gives identical results (RBF `C=16, gamma=2^-7` in `rbf_screen_continuous` and `rbf_coarse_c16`; polynomial `C=10` in `poly_screen_continuous` and `poly_coarse`).
             - [ ] Selection bias: about 38 kernel settings were compared on the same folds, so the winner's CV score is slightly optimistic (Cawley & Talbot 2010). The one-time 2025–26 validation score in Stage 5 is the unbiased check.
             - [x] Polynomial at 50k (`poly_50k`): 0.21754 log loss, 0.759 AUC, calibration slope 1.00. It beats logistic at 50k (−0.00044, 5 of 5 folds) and itself at 20k (−0.00121, 5 of 5), ties full-data logistic (+0.00008, 2 of 5) and trails the RBF at 50k (+0.00053, 0 of 5). [Polynomial 50k](03_Results/metrics/cv_poly_50k_tracking.csv)
+        - [ ] Exact fit at 100,000 shots.
+            - [x] **Polynomial at 100k (`poly_100k`): 0.21669 log loss, 0.763 AUC, calibration slope 0.99 — the best model so far.** It beats itself at 50k (−0.00085), full-data logistic (−0.00077) and the RBF at 50k (−0.00032), each in 5 of 5 folds. About 18 minutes per fold: 10 minutes to fit, 5 to score the fitting shots and 3 to score held-out shots. [Polynomial 100k](03_Results/metrics/cv_poly_100k_tracking.csv)
+            - [ ] RBF at 100k (`rbf_100k`): stopped by the 4-hour limit during fold 5 (about 50 minutes per fold), so it wrote no results. Rerun with a longer limit, or score only a sample of the fitting shots to save time.
         - [ ] Full-data approximation: Nyström features for the RBF and explicit degree-2 features for the polynomial, each with a balanced linear SVM and Platt calibration. Needs new model entries in `cross_validate.py`.
     - [ ] Stage 5: lock the SVM settings, score the 2025–26 validation season once, and write up the SVM section.
 - [ ] **Random forest · Diya**
