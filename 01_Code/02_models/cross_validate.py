@@ -18,6 +18,7 @@ from sklearn.linear_model import LogisticRegression
 from sklearn.naive_bayes import GaussianNB
 from sklearn.svm import LinearSVC, SVC
 from threadpoolctl import threadpool_limits
+from xgboost import XGBClassifier
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from xg_utils import config
@@ -31,6 +32,11 @@ from xg_utils.tracking import cv_tracking_table, join_segment_columns, segment_t
 KERNEL_MAX_ITER = 2_000_000
 KERNEL_CACHE_MB = 2000
 
+# Boosted trees: the tree count comes from early stopping on held-out games, capped at this limit.
+BOOSTING_MAX_TREES = 2000
+BOOSTING_PATIENCE = 50
+BOOSTING_THREADS = 8
+
 MODELS = {
     "logistic_geometry": ModelSpec(LogisticRegression(C=0.001, max_iter=1000), geometry_only=True),
     "logistic": ModelSpec(LogisticRegression(C=0.1, max_iter=1000)),
@@ -43,6 +49,12 @@ MODELS = {
     "polynomial_svm": ModelSpec(SVC(C=1, kernel="poly", degree=2, gamma="scale", coef0=1,
                                     cache_size=KERNEL_CACHE_MB, max_iter=KERNEL_MAX_ITER),
                                fit_shots=20_000, calibration_shots=5_000),
+    # No class weights: reweighting distorts the probabilities an xG model must get right.
+    "xgboost": ModelSpec(XGBClassifier(
+        n_estimators=BOOSTING_MAX_TREES, early_stopping_rounds=BOOSTING_PATIENCE, learning_rate=0.1,
+        max_depth=6, objective="binary:logistic", eval_metric="logloss", tree_method="hist",
+        n_jobs=BOOSTING_THREADS, random_state=config.RANDOM_STATE,
+    ), early_stopping=True),
 }
 
 
@@ -127,7 +139,11 @@ def main():
                         help="Remove a named numeric feature for an ablation. Repeat to remove more.")
     parser.add_argument("--candidate", action="append", type=parse_candidate,
                         help="One setting as parameter=value pairs. Repeat for a small grid.")
+    parser.add_argument("--candidates-file", type=Path,
+                        help="A saved search plan from make_random_draws.py. Its draws become the candidates.")
     args = parser.parse_args()
+    if args.candidate and args.candidates_file:
+        parser.error("Use --candidate or --candidates-file, not both.")
     if not re.fullmatch(r"[a-z0-9][a-z0-9_-]*", args.run_id):
         parser.error("--run-id must use lowercase letters, digits, hyphens or underscores.")
     spec = MODELS[args.model]
@@ -139,7 +155,13 @@ def main():
         if spec.fit_shots is None or args.fit_shots < 2:
             parser.error("--fit-shots needs a sampled model and a positive sample size of at least two.")
         spec = replace(spec, fit_shots=args.fit_shots)
-    candidates = {f"candidate_{i}": params for i, params in enumerate(args.candidate or [{}], start=1)}
+    search_plan = None
+    if args.candidates_file:
+        search_plan = {"file": args.candidates_file.resolve().relative_to(config.ROOT).as_posix(),
+                       "sha256": checksum(args.candidates_file)}
+        candidates = json.loads(args.candidates_file.read_text(encoding="utf-8"))["candidates"]
+    else:
+        candidates = {f"candidate_{i}": params for i, params in enumerate(args.candidate or [{}], start=1)}
     allowed = spec.estimator.get_params()
     for params in candidates.values():
         if params.keys() - allowed.keys():
@@ -180,7 +202,8 @@ def main():
         "development_seasons": config.TRAIN_SEASONS,
         "seed": config.RANDOM_STATE,
         "python": platform.python_version(),
-        "dependencies": {name: version(name) for name in ("numpy", "pandas", "scipy", "scikit-learn", "threadpoolctl")},
+        "dependencies": {name: version(name) for name in ("numpy", "pandas", "scipy", "scikit-learn", "threadpoolctl",
+                                                          "xgboost")},
         "model": args.model,
         "protocol": args.protocol,
         "scaling": args.scaling,
@@ -190,6 +213,8 @@ def main():
         "reserved_calibration_game_fraction": (
             CALIBRATION_GAME_FRACTION if spec.fit_shots is not None or spec.calibration_shots is not None else None
         ),
+        "early_stopping_game_fraction": CALIBRATION_GAME_FRACTION if spec.early_stopping else None,
+        "search_plan": search_plan,
         "candidates": {name: {**allowed, **params} for name, params in candidates.items()},
         "folds": cohorts,
     }

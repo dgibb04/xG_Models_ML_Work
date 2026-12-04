@@ -30,6 +30,8 @@ class ModelSpec:
     geometry_only: bool = False
     fit_shots: int | None = None
     calibration_shots: int | None = None
+    # Hold out whole games from each fold's training portion for early stopping (boosted trees).
+    early_stopping: bool = False
 
 
 def game_groups(shots):
@@ -74,6 +76,17 @@ def fitting_cohorts(outer_train, spec, seed):
     return fit, calibration
 
 
+def early_stopping_cohorts(outer_train, seed):
+    """Split a fold's training shots into fitting games and held-out early-stopping games.
+
+    Uses the same game split as the SVM calibration cohort (same seed and fraction), but keeps
+    every shot in both parts: boosted trees are fit on all fitting shots.
+    """
+    splitter = GroupShuffleSplit(n_splits=1, test_size=CALIBRATION_GAME_FRACTION, random_state=seed)
+    fit_positions, stop_positions = next(splitter.split(outer_train, groups=game_groups(outer_train)))
+    return outer_train.iloc[fit_positions], outer_train.iloc[stop_positions]
+
+
 def fold_features(fit, cohorts, geometry_only, scaling, drop_features=()):
     """Fit categorical levels and any scaler on the actual estimator fitting rows."""
     if geometry_only:
@@ -109,15 +122,16 @@ def assert_disjoint_games(cohorts):
         seen.update(games)
 
 
-def fit_and_check_convergence(estimator, features, target):
+def fit_and_check_convergence(estimator, features, target, **fit_params):
     """Fit and record whether the solver converged instead of stopping at its iteration limit.
 
     Scikit-learn returns a partly trained model with only a ConvergenceWarning when a solver hits
     max_iter. Recording it lets the tracking table flag such candidates so none is selected unnoticed.
+    `fit_params` pass through to `fit`, for example an early-stopping `eval_set`.
     """
     with warnings.catch_warnings(record=True) as caught:
         warnings.simplefilter("always", ConvergenceWarning)
-        model = estimator.fit(features, target)
+        model = estimator.fit(features, target, **fit_params)
     hit_limit = [w for w in caught if issubclass(w.category, ConvergenceWarning)]
     for warning in caught:
         if warning not in hit_limit:
@@ -126,6 +140,10 @@ def fit_and_check_convergence(estimator, features, target):
     iterations = getattr(model, "n_iter_", None)
     if iterations is not None:
         info["solver_iterations"] = int(np.max(iterations))
+    if fit_params.get("eval_set") is not None:
+        # Trees kept by early stopping. Hitting the tree limit means stopping never triggered.
+        trees = int(model.best_iteration) + 1
+        info.update({"trees": trees, "trees_at_limit": trees >= model.get_params()["n_estimators"]})
     return model, info
 
 
@@ -156,10 +174,17 @@ def evaluate_candidates(shots, spec, candidates, protocol="grouped", scaling="al
     """Return per-fold metrics, per-shot predictions and reproducible cohort fingerprints."""
     metrics, predictions, fold_provenance = [], [], []
     for fold, (outer_fit, outer_score) in enumerate(make_folds(shots, protocol), start=1):
-        fit, calibration = fitting_cohorts(shots.iloc[outer_fit], spec, config.RANDOM_STATE + fold)
+        early_stop = None
+        if spec.early_stopping:
+            fit, early_stop = early_stopping_cohorts(shots.iloc[outer_fit], config.RANDOM_STATE + fold)
+            calibration = None
+        else:
+            fit, calibration = fitting_cohorts(shots.iloc[outer_fit], spec, config.RANDOM_STATE + fold)
         cohorts = {"fit": fit, "oof": shots.iloc[outer_score]}
         if calibration is not None:
             cohorts["calibration"] = calibration
+        if early_stop is not None:
+            cohorts["early_stop"] = early_stop
         assert_disjoint_games(cohorts)
         frames = fold_features(fit, cohorts, spec.geometry_only, scaling, drop_features)
         fold_provenance.append({
@@ -173,10 +198,13 @@ def evaluate_candidates(shots, spec, candidates, protocol="grouped", scaling="al
             },
         })
         outer_rate = shots.iloc[outer_fit][TARGET].mean()
+        fit_params = {}
+        if early_stop is not None:
+            fit_params = {"eval_set": [(frames["early_stop"], early_stop[TARGET])], "verbose": False}
         for candidate, params in candidates.items():
             started = perf_counter()
             model, convergence = fit_and_check_convergence(
-                clone(spec.estimator).set_params(**params), frames["fit"], fit[TARGET]
+                clone(spec.estimator).set_params(**params), frames["fit"], fit[TARGET], **fit_params
             )
             run_info = {"fit_seconds": perf_counter() - started, "outer_training_goal_rate": outer_rate,
                         **convergence}

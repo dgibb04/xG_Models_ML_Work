@@ -28,6 +28,8 @@ FLAG_RULES = {
     "platt_slope_reversed": "the Platt sigmoid gives higher margins a lower goal probability",
     "no_better_than_constant": "log loss is no better than predicting the training goal rate for every shot",
     "did_not_converge": "the solver stopped at its iteration limit in at least one fold, so the fit is incomplete",
+    "trees_at_limit": "early stopping never triggered in at least one fold, so more trees might still help",
+    "season_xg_off_by_3pct": "total xG is more than 3% away from goals in at least one season (HockeyStats' criterion)",
 }
 
 
@@ -118,6 +120,8 @@ def review_flags(row):
         "platt_slope_reversed": value("platt_a_max") > 0,
         "no_better_than_constant": value("log_loss_skill") <= 0,
         "did_not_converge": value("folds_not_converged") > 0,
+        "trees_at_limit": value("folds_trees_at_limit") > 0,
+        "season_xg_off_by_3pct": value("max_season_xg_error") > 0.03,
     }
     return ";".join(name for name, hit in checks.items() if hit is True or hit is np.True_)
 
@@ -180,6 +184,12 @@ def outer_training_base_rates(development, oof_scores):
     return oof_scores["fold"].map(rates).to_numpy()
 
 
+def max_season_xg_error(scored):
+    """Largest relative gap between total xG and goals in any one season (0.03 means 3%)."""
+    totals = scored.groupby("season")[["pred", TARGET]].sum()
+    return float((totals["pred"] / totals[TARGET] - 1).abs().max())
+
+
 def cv_tracking_table(development, scores, folds):
     """Summarize a saved CV run per candidate: pooled tracking metrics, fitting gaps, runtime and flags.
 
@@ -198,6 +208,7 @@ def cv_tracking_table(development, scores, folds):
             "auc": roc_auc_score(y, p), "log_loss": _mean_log_loss(y, p),
             "brier": float(np.mean((y - p) ** 2)), "xg_per_goal": float(p.sum() / y.sum()),
             **tracking_metrics(y, p, outer_training_base_rates(development, rows_c)),
+            "max_season_xg_error": max_season_xg_error(rows_c),
             "fit_minus_oof_auc": float((fit_fold[auc_column] - oof_fold[auc_column]).mean()),
             "oof_minus_fit_log_loss": float((oof_fold["log_loss"] - fit_fold["log_loss"]).mean()),
         }
@@ -208,6 +219,10 @@ def cv_tracking_table(development, scores, folds):
             row["folds_not_converged"] = int((~oof_fold["converged"].astype(bool)).sum())
         if "solver_iterations" in oof_fold:
             row["max_solver_iterations"] = int(oof_fold["solver_iterations"].max())
+        if "trees" in oof_fold:
+            row["mean_trees"] = float(oof_fold["trees"].mean())
+            row["max_trees"] = int(oof_fold["trees"].max())
+            row["folds_trees_at_limit"] = int(oof_fold["trees_at_limit"].astype(bool).sum())
         if "platt_a" in oof_fold:
             row["platt_a_max"] = float(oof_fold["platt_a"].max())
         if "share_positive_margin" in oof_fold:
