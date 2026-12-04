@@ -24,6 +24,20 @@ class RandomDrawsTest(unittest.TestCase):
             for name, value in draw.items():
                 self.assertIn(value, space[name])
 
+    def test_refinement_grid_and_one_at_a_time_changes(self):
+        plan = make_random_draws.REFINE_PLANS["xgboost"]
+        candidates = make_random_draws.refine_candidates(plan)
+        self.assertEqual(len(candidates), 14)
+        base = plan["base"]
+        # The Stage 2 winner itself is in the grid, as a reproducibility anchor.
+        self.assertIn(base, [{k: v for k, v in c.items() if k != "n_estimators"} for c in candidates.values()])
+        for setting in candidates.values():
+            self.assertEqual(setting.get("n_estimators", 2000) == 4000, setting["learning_rate"] == 0.01)
+        for change in plan["one_at_a_time"]:
+            setting = candidates[make_random_draws._label(change)]
+            differs = {k for k in base if setting[k] != base[k]}
+            self.assertEqual(differs, set(change))
+
     def test_cannot_ask_for_more_draws_than_the_grid_holds(self):
         with self.assertRaises(ValueError):
             make_random_draws.random_draws({"a": [1, 2]}, 3, seed=0)

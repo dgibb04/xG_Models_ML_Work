@@ -141,9 +141,11 @@ def fit_and_check_convergence(estimator, features, target, **fit_params):
     if iterations is not None:
         info["solver_iterations"] = int(np.max(iterations))
     if fit_params.get("eval_set") is not None:
-        # Trees kept by early stopping. Hitting the tree limit means stopping never triggered.
-        trees = int(model.best_iteration) + 1
-        info.update({"trees": trees, "trees_at_limit": trees >= model.get_params()["n_estimators"]})
+        # Trees kept by early stopping. If training ran all the way to the tree limit, stopping never
+        # triggered (the best tree can sit just below the limit), so more trees might still help.
+        trained = model.get_booster().num_boosted_rounds()
+        info.update({"trees": int(model.best_iteration) + 1,
+                     "trees_at_limit": trained >= model.get_params()["n_estimators"]})
     return model, info
 
 

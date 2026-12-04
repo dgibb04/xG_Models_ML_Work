@@ -126,6 +126,11 @@ class EarlyStoppingTest(unittest.TestCase):
         _, capped = fit_and_check_convergence(model.set_params(n_estimators=3), x[:2000], y[:2000],
                                               eval_set=[(x[2000:], y[2000:])], verbose=False)
         self.assertTrue(capped["trees_at_limit"])
+        # Training reaches the limit before the patience runs out, even if the best tree is earlier.
+        limit = info["trees"] + 5
+        _, near = fit_and_check_convergence(model.set_params(n_estimators=limit), x[:2000], y[:2000],
+                                            eval_set=[(x[2000:], y[2000:])], verbose=False)
+        self.assertTrue(near["trees_at_limit"])
 
     def test_season_calibration_error_and_flag(self):
         scored = pd.DataFrame({"season": [2023, 2023, 2024, 2024], TARGET: [1, 0, 1, 0],
