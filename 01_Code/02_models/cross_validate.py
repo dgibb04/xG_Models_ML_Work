@@ -17,6 +17,7 @@ import pandas as pd
 from sklearn.ensemble import RandomForestClassifier
 from sklearn.linear_model import LogisticRegression
 from sklearn.naive_bayes import GaussianNB
+from sklearn.neural_network import MLPClassifier
 from sklearn.svm import LinearSVC, SVC
 from threadpoolctl import threadpool_limits
 
@@ -40,6 +41,8 @@ MODELS = {
     "random_forest": ModelSpec(RandomForestClassifier(
         n_estimators=500, n_jobs=4, random_state=config.RANDOM_STATE,
     )),
+    "mlp": ModelSpec(MLPClassifier(hidden_layer_sizes=(32,), max_iter=100, random_state=config.RANDOM_STATE),
+                     default_scaling="continuous", early_stopping_game_fraction=0.2),
     "linear_svm": ModelSpec(LinearSVC(C=1, max_iter=10_000, random_state=config.RANDOM_STATE),
                            fit_shots=20_000, calibration_shots=5_000),
     "rbf_svm": ModelSpec(SVC(C=4, gamma=0.125, cache_size=KERNEL_CACHE_MB, max_iter=KERNEL_MAX_ITER),
@@ -73,6 +76,11 @@ def load_development_cohort():
 
 
 def parse_candidate(text):
+    if text.lstrip().startswith("{"):
+        try:
+            return json.loads(text)
+        except json.JSONDecodeError as error:
+            raise argparse.ArgumentTypeError(f"Invalid candidate JSON: {error.msg}.") from error
     overrides = {}
     for token in text.split(","):
         name, equals, value = token.partition("=")
@@ -124,17 +132,20 @@ def main():
     parser.add_argument("--model", choices=MODELS, required=True)
     parser.add_argument("--run-id", required=True, help="A new identifier for the saved experiment.")
     parser.add_argument("--protocol", choices=("grouped", "forward"), default="grouped")
-    parser.add_argument("--scaling", choices=("all", "continuous", "none"), default="all",
-                        help="Standardize all inputs, numeric inputs excluding flags, or no inputs.")
+    parser.add_argument("--scaling", choices=("all", "continuous", "none"),
+                        help="Standardize all inputs, numeric inputs excluding flags, or no inputs. "
+                             "Defaults to continuous for the MLP and all for other models.")
     parser.add_argument("--fit-shots", type=int, help="Override the fitting sample size for a sampled model.")
     parser.add_argument("--drop-feature", action="append", choices=NUMERIC, default=[],
                         help="Remove a named numeric feature for an ablation. Repeat to remove more.")
     parser.add_argument("--candidate", action="append", type=parse_candidate,
-                        help="One setting as parameter=value pairs. Repeat for a small grid.")
+                        help="One setting as parameter=value pairs or a JSON object. Repeat for a small grid.")
     args = parser.parse_args()
     if not re.fullmatch(r"[a-z0-9][a-z0-9_-]*", args.run_id):
         parser.error("--run-id must use lowercase letters, digits, hyphens or underscores.")
     spec = MODELS[args.model]
+    if args.scaling is None:
+        args.scaling = spec.default_scaling
     if spec.geometry_only and not set(args.drop_feature).issubset(GEOMETRY):
         parser.error("Geometry models can drop only distance or angle.")
     if spec.geometry_only and set(args.drop_feature) == set(GEOMETRY):
@@ -197,6 +208,8 @@ def main():
         "candidates": {name: {**allowed, **params} for name, params in candidates.items()},
         "folds": cohorts,
     }
+    if spec.early_stopping_game_fraction is not None:
+        manifest["early_stopping_game_fraction"] = spec.early_stopping_game_fraction
     for output in outputs.values():
         output.parent.mkdir(parents=True, exist_ok=True)
     for name, frame in (("scores", scores), ("folds", folds), ("summary", summary),

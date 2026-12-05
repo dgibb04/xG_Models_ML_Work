@@ -1,16 +1,19 @@
 """Regression checks for game splits and feature leakage."""
 
 import unittest
+from unittest.mock import patch
 
 import numpy as np
 import pandas as pd
+from sklearn.neural_network import MLPClassifier
 from sklearn.svm import LinearSVC
 
 from xg_utils import config
 from xg_utils.cross_validation import (
-    ModelSpec, assert_disjoint_games, fitting_cohorts, fold_features, make_folds,
+    ModelSpec, assert_disjoint_games, evaluate_candidates, fit_mlp_with_early_stopping,
+    fitting_cohorts, fold_features, make_folds,
 )
-from xg_utils.features import KEYS, NUMERIC, TARGET
+from xg_utils.features import FLAGS, KEYS, NUMERIC, TARGET
 
 
 class CrossValidationTest(unittest.TestCase):
@@ -38,6 +41,55 @@ class CrossValidationTest(unittest.TestCase):
         for train, score in make_folds(self.shots, "forward"):
             self.assertLess(self.shots.iloc[train]["season"].max(), self.shots.iloc[score]["season"].min())
             assert_disjoint_games({"fit": self.shots.iloc[train], "oof": self.shots.iloc[score]})
+
+    def test_mlp_stopping_uses_separate_games_and_fit_only_preprocessing(self):
+        rng = np.random.default_rng(42)
+        shots = self.shots.assign(**{column: rng.normal(size=len(self.shots)) for column in NUMERIC})
+        shots[FLAGS] = rng.integers(0, 2, size=(len(shots), len(FLAGS)))
+        shots = shots.assign(shotType="WRIST", lastEventCategory="SHOT", xGoal=0.07)
+        spec = ModelSpec(MLPClassifier(hidden_layer_sizes=(4,), max_iter=3, random_state=42),
+                         default_scaling="continuous", early_stopping_game_fraction=0.2)
+
+        with patch("xg_utils.cross_validation.fold_features", wraps=fold_features) as prepared:
+            folds, scores, provenance = evaluate_candidates(shots, spec, {"mlp": {}})
+
+        self.assertEqual(len(scores), len(shots))
+        self.assertFalse(scores.duplicated(KEYS).any())
+        self.assertTrue(scores["pred"].between(0, 1).all())
+        self.assertTrue(folds["best_epoch"].between(1, 3).all())
+        self.assertTrue(folds["stopping_log_loss"].notna().all())
+        self.assertEqual(prepared.call_count, 10)
+        for outer_call, inner_call, record in zip(
+            prepared.call_args_list[::2], prepared.call_args_list[1::2], provenance, strict=True,
+        ):
+            outer_train, outer_cohorts, _, outer_scaling, _ = outer_call.args
+            inner_train, inner_cohorts, _, inner_scaling, _ = inner_call.args
+            assert_disjoint_games({**inner_cohorts, "oof": outer_cohorts["oof"]})
+            self.assertEqual(set(outer_train.index), set(inner_train.index) | set(inner_cohorts["stop"].index))
+            self.assertTrue(inner_train.equals(inner_cohorts["fit"]))
+            self.assertEqual((outer_scaling, inner_scaling), ("continuous", "continuous"))
+            self.assertEqual(record["early_stopping"]["stop"]["shots"], len(inner_cohorts["stop"]))
+
+    def test_mlp_patience_selects_best_epoch_and_refits_full_fold(self):
+        estimator = MLPClassifier(max_iter=8, n_iter_no_change=2, tol=0.01, random_state=42)
+        features = np.zeros((4, 2))
+        target = np.array([0, 1, 0, 1])
+        confidences = iter((0.6, 0.9, 0.7, 0.8))
+
+        def stopping_predictions(_, rows):
+            confidence = next(confidences)
+            probability = np.where(target[:len(rows)] == 1, confidence, 1 - confidence)
+            return np.column_stack((1 - probability, probability))
+
+        refit = np.tile(features, (2, 1)), np.tile(target, 2)
+        with patch.object(MLPClassifier, "predict_proba", stopping_predictions):
+            model, info = fit_mlp_with_early_stopping(estimator, (features, target), (features, target), refit)
+
+        self.assertEqual(info["best_epoch"], 2)
+        self.assertEqual(info["epochs_checked"], 4)
+        self.assertAlmostEqual(info["stopping_log_loss"], -np.log(0.9))
+        self.assertTrue(info["converged"])
+        self.assertEqual(model.t_, 2 * len(refit[0]))
 
     def test_categories_and_scaling_are_fit_only_and_future_fields_are_excluded(self):
         shots = pd.DataFrame({col: [1, 3, 100, 120] for col in NUMERIC})

@@ -68,11 +68,11 @@ Model leads follow the project guide. Agree on the order of the later models and
     - Initial tuning: about 12 random draws over learning rate, max depth, min child weight and subsample. Choose the number of trees by early stopping on held-out games within each fold. See the [protocol row](VALIDATION_PLAN.md#search-plan-by-model).
     - Second run: refine around the best settings.
     - Other considerations: subsampling rate, feature importance, calibration check.
-- [ ] **MLP · Diya**
-    - Initial setup: continuous-only scaling and early stopping on held-out games. See the [protocol row](VALIDATION_PLAN.md#search-plan-by-model).
-    - Hyperparameter tuning: about 12 draws over architecture, learning rate and L2 strength.
-    - Second run: refine around the best settings.
-    - Other considerations: feature scaling, training/validation loss curves, calibration check.
+- [x] **MLP · Diya**
+    - [x] Set up continuous-only scaling and game-based early stopping. The 32-unit starter scored 0.21498 pooled log loss on the five development folds. [Starter run](03_Results/metrics/cv_mlp_initial_tracking.csv)
+    - [x] Tested 12 additional settings over architecture, learning rate and L2 regularization. The coarse winner reached 0.21418 log loss. It beat full-data logistic and trailed the refined random forest on all five folds. [Coarse search](03_Results/metrics/cv_mlp_coarse_tracking.csv)
+    - [x] Locked `mlp_refine:candidate_4` with hidden layers of 128 and 64 units, Adam, a learning rate of `0.001`, and L2 strength of `0.003`. Its 0.21345 pooled log loss improved by 0.00073 per shot in all five folds (paired 95% interval for the change −0.00099 to −0.00047). Its calibration slope was 0.910. [Locked settings](03_Results/metrics/cv_mlp_refine_manifest.json) · [Paired comparison](03_Results/metrics/cv_compare_mlp_refine-candidate_4_vs_mlp_coarse-candidate_3.csv)
+    - [x] Selected 9 epochs on separate games from the development seasons, refit on all 225,258 development shots, and scored 2025–26 once. The MLP reached **0.22069 log loss** on 111,054 shots, versus **0.22599** for logistic and **0.21872** for random forest. Its calibration slope was 0.865, and total predicted goals were 0.7% below observed goals. [Season run](03_Results/metrics/mlp_validation_manifest.json) · [Season comparison](03_Results/metrics/mlp_validation_comparison.csv)
 - [ ] **Final holdout and MoneyPuck comparison · Shared**
     - Confirm the 2026–27 snapshot date and freeze the file.
     - Once all model choices are locked, score every model and MoneyPuck `xGoal` once on the same test shots.
