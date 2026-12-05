@@ -16,6 +16,7 @@ import sys
 import pandas as pd
 from sklearn.linear_model import LogisticRegression
 from sklearn.naive_bayes import GaussianNB
+from sklearn.pipeline import Pipeline
 from sklearn.svm import LinearSVC, SVC
 from threadpoolctl import threadpool_limits
 from xgboost import XGBClassifier
@@ -25,7 +26,7 @@ from xg_utils import config
 from xg_utils.cross_validation import CALIBRATION_GAME_FRACTION, ModelSpec, evaluate_candidates, summarize_candidates
 from xg_utils.data import load_model_split
 from xg_utils.features import GEOMETRY, KEYS, NUMERIC, TARGET, prepare_shots, read_shots
-from xg_utils.models import StrengthStateModel
+from xg_utils.models import QuadraticKernelFeatures, StrengthStateModel
 from xg_utils.tracking import cv_tracking_table, join_segment_columns, segment_table
 
 # Kernel SVMs stop at this many solver iterations and record that they did not converge.
@@ -50,6 +51,11 @@ MODELS = {
     "polynomial_svm": ModelSpec(SVC(C=1, kernel="poly", degree=2, gamma="scale", coef0=1,
                                     cache_size=KERNEL_CACHE_MB, max_iter=KERNEL_MAX_ITER),
                                fit_shots=20_000, calibration_shots=5_000),
+    "polynomial_explicit_svm": ModelSpec(Pipeline([
+        ("quadratic", QuadraticKernelFeatures()),
+        ("svm", LinearSVC(C=0.1, class_weight="balanced", dual=False, max_iter=10_000,
+                          random_state=config.RANDOM_STATE)),
+    ]), calibration_shots=5_000),
     # No class weights: reweighting distorts the probabilities an xG model must get right.
     "xgboost": ModelSpec(XGBClassifier(
         n_estimators=BOOSTING_MAX_TREES, early_stopping_rounds=BOOSTING_PATIENCE, learning_rate=0.1,

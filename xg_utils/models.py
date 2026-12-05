@@ -1,10 +1,32 @@
 """Model wrappers that are not plain scikit-learn or XGBoost estimators."""
 
 import numpy as np
-from sklearn.base import BaseEstimator, ClassifierMixin, clone
+from sklearn.base import BaseEstimator, ClassifierMixin, TransformerMixin, clone
+from sklearn.preprocessing import PolynomialFeatures
 
 SKATER_COLUMNS = ("shootingSkaters", "defendingSkaters")
 STRENGTH_STATES = ("even", "advantage", "disadvantage")
+
+
+class QuadraticKernelFeatures(TransformerMixin, BaseEstimator):
+    """Map rows to features with dot product (gamma * x @ y + 1) ** 2."""
+
+    def __init__(self, gamma=0.03125):
+        self.gamma = gamma
+
+    def fit(self, X, y=None):
+        self.polynomial_ = PolynomialFeatures(degree=2).fit(X)
+        powers = self.polynomial_.powers_
+        degree = powers.sum(axis=1)
+        self.weights_ = self.gamma ** (degree / 2)
+        # Linear terms and products of distinct columns appear twice in the kernel expansion.
+        self.weights_[powers.max(axis=1) == 1] *= np.sqrt(2)
+        return self
+
+    def transform(self, X):
+        features = self.polynomial_.transform(X)
+        features *= self.weights_
+        return features
 
 
 def strength_states(features):
