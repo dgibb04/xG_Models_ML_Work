@@ -14,12 +14,13 @@ import subprocess
 import sys
 
 import pandas as pd
+from sklearn.ensemble import RandomForestClassifier
 from sklearn.linear_model import LogisticRegression
 from sklearn.naive_bayes import GaussianNB
+from sklearn.neural_network import MLPClassifier
 from sklearn.pipeline import Pipeline
 from sklearn.svm import LinearSVC, SVC
 from threadpoolctl import threadpool_limits
-from xgboost import XGBClassifier
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from xg_utils import config
@@ -38,12 +39,18 @@ KERNEL_CACHE_MB = 2000
 BOOSTING_MAX_TREES = 2000
 BOOSTING_PATIENCE = 50
 BOOSTING_THREADS = 8
+BOOSTING_MODELS = ("xgboost", "xgboost_by_strength")
 
 MODELS = {
     "logistic_geometry": ModelSpec(LogisticRegression(C=0.001, max_iter=1000), geometry_only=True),
     "logistic": ModelSpec(LogisticRegression(C=0.1, max_iter=1000)),
     "logistic_matched": ModelSpec(LogisticRegression(C=0.1, max_iter=1000), fit_shots=20_000),
     "gaussian_nb": ModelSpec(GaussianNB(var_smoothing=10)),
+    "random_forest": ModelSpec(RandomForestClassifier(
+        n_estimators=500, n_jobs=4, random_state=config.RANDOM_STATE,
+    )),
+    "mlp": ModelSpec(MLPClassifier(hidden_layer_sizes=(32,), max_iter=100, random_state=config.RANDOM_STATE),
+                     default_scaling="continuous", early_stopping_game_fraction=0.2),
     "linear_svm": ModelSpec(LinearSVC(C=1, max_iter=10_000, random_state=config.RANDOM_STATE),
                            fit_shots=20_000, calibration_shots=5_000),
     "rbf_svm": ModelSpec(SVC(C=4, gamma=0.125, cache_size=KERNEL_CACHE_MB, max_iter=KERNEL_MAX_ITER),
@@ -56,20 +63,26 @@ MODELS = {
         ("svm", LinearSVC(C=0.1, class_weight="balanced", dual=False, max_iter=10_000,
                           random_state=config.RANDOM_STATE)),
     ]), calibration_shots=5_000),
-    # No class weights: reweighting distorts the probabilities an xG model must get right.
-    "xgboost": ModelSpec(XGBClassifier(
-        n_estimators=BOOSTING_MAX_TREES, early_stopping_rounds=BOOSTING_PATIENCE, learning_rate=0.1,
-        max_depth=6, objective="binary:logistic", eval_metric="logloss", tree_method="hist",
-        n_jobs=BOOSTING_THREADS, random_state=config.RANDOM_STATE,
-    ), early_stopping=True),
-    # One XGBoost model per strength state. Needs --scaling none so the raw skater counts can route shots.
-    # Set the shared settings with estimator__ prefixes, e.g. --candidate estimator__max_depth=4.
-    "xgboost_by_strength": ModelSpec(StrengthStateModel(XGBClassifier(
-        n_estimators=BOOSTING_MAX_TREES, early_stopping_rounds=BOOSTING_PATIENCE, learning_rate=0.1,
-        max_depth=6, objective="binary:logistic", eval_metric="logloss", tree_method="hist",
-        n_jobs=BOOSTING_THREADS, random_state=config.RANDOM_STATE,
-    )), early_stopping=True),
 }
+
+
+def model_spec(name):
+    if name not in BOOSTING_MODELS:
+        return MODELS[name]
+
+    # Load XGBoost's native runtime only when running a boosted model.
+    from xgboost import XGBClassifier
+
+    # No class weights: reweighting distorts the probabilities an xG model must get right.
+    estimator = XGBClassifier(
+        n_estimators=BOOSTING_MAX_TREES, early_stopping_rounds=BOOSTING_PATIENCE, learning_rate=0.1,
+        max_depth=6, objective="binary:logistic", eval_metric="logloss", tree_method="hist",
+        n_jobs=BOOSTING_THREADS, random_state=config.RANDOM_STATE,
+    )
+    if name == "xgboost_by_strength":
+        # Strength-state routing uses unscaled skater counts. Candidate options use estimator__ prefixes.
+        estimator = StrengthStateModel(estimator)
+    return ModelSpec(estimator, early_stopping=True)
 
 
 def checksum(path):
@@ -95,6 +108,11 @@ def load_development_cohort():
 
 
 def parse_candidate(text):
+    if text.lstrip().startswith("{"):
+        try:
+            return json.loads(text)
+        except json.JSONDecodeError as error:
+            raise argparse.ArgumentTypeError(f"Invalid candidate JSON: {error.msg}.") from error
     overrides = {}
     for token in text.split(","):
         name, equals, value = token.partition("=")
@@ -143,16 +161,17 @@ def acquire_run_lock(run_id):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--model", choices=MODELS, required=True)
+    parser.add_argument("--model", choices=(*MODELS, *BOOSTING_MODELS), required=True)
     parser.add_argument("--run-id", required=True, help="A new identifier for the saved experiment.")
     parser.add_argument("--protocol", choices=("grouped", "forward"), default="grouped")
-    parser.add_argument("--scaling", choices=("all", "continuous", "none"), default="all",
-                        help="Standardize all inputs, numeric inputs excluding flags, or no inputs.")
+    parser.add_argument("--scaling", choices=("all", "continuous", "none"),
+                        help="Standardize all inputs, numeric inputs excluding flags, or no inputs. "
+                             "Defaults to continuous for the MLP and all for other models.")
     parser.add_argument("--fit-shots", type=int, help="Override the fitting sample size for a sampled model.")
     parser.add_argument("--drop-feature", action="append", choices=NUMERIC, default=[],
                         help="Remove a named numeric feature for an ablation. Repeat to remove more.")
     parser.add_argument("--candidate", action="append", type=parse_candidate,
-                        help="One setting as parameter=value pairs. Repeat for a small grid.")
+                        help="One setting as parameter=value pairs or a JSON object. Repeat for a small grid.")
     parser.add_argument("--candidates-file", type=Path,
                         help="A saved search plan from make_random_draws.py. Its draws become the candidates.")
     args = parser.parse_args()
@@ -160,7 +179,9 @@ def main():
         parser.error("Use --candidate or --candidates-file, not both.")
     if not re.fullmatch(r"[a-z0-9][a-z0-9_-]*", args.run_id):
         parser.error("--run-id must use lowercase letters, digits, hyphens or underscores.")
-    spec = MODELS[args.model]
+    spec = model_spec(args.model)
+    if args.scaling is None:
+        args.scaling = spec.default_scaling
     if spec.geometry_only and not set(args.drop_feature).issubset(GEOMETRY):
         parser.error("Geometry models can drop only distance or angle.")
     if spec.geometry_only and set(args.drop_feature) == set(GEOMETRY):
@@ -227,7 +248,9 @@ def main():
         "reserved_calibration_game_fraction": (
             CALIBRATION_GAME_FRACTION if spec.fit_shots is not None or spec.calibration_shots is not None else None
         ),
-        "early_stopping_game_fraction": CALIBRATION_GAME_FRACTION if spec.early_stopping else None,
+        "early_stopping_game_fraction": (
+            CALIBRATION_GAME_FRACTION if spec.early_stopping else spec.early_stopping_game_fraction
+        ),
         "search_plan": search_plan,
         "candidates": {name: {**allowed, **params} for name, params in candidates.items()},
         "folds": cohorts,

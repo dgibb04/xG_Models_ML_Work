@@ -11,14 +11,16 @@ from sklearn.base import clone
 from sklearn.calibration import CalibratedClassifierCV
 from sklearn.exceptions import ConvergenceWarning
 from sklearn.frozen import FrozenEstimator
+from sklearn.metrics import log_loss
 from sklearn.model_selection import GroupShuffleSplit, StratifiedGroupKFold, StratifiedShuffleSplit
 from sklearn.preprocessing import StandardScaler
+from sklearn.utils import check_random_state
 
 from xg_utils import config
 from xg_utils.features import FLAGS, GAME_KEYS, GEOMETRY, KEYS, NUMERIC, TARGET, category_levels, encode, feature_columns
 from xg_utils.metrics import evaluate
 from xg_utils.svm_diagnostics import score_svm_cohort
-from xg_utils.tracking import tracking_metrics
+from xg_utils.tracking import EPS, tracking_metrics
 
 N_FOLDS = 5
 CALIBRATION_GAME_FRACTION = 0.2
@@ -32,6 +34,9 @@ class ModelSpec:
     calibration_shots: int | None = None
     # Hold out whole games from each fold's training portion for early stopping (boosted trees).
     early_stopping: bool = False
+    default_scaling: str = "all"
+    # The MLP uses held-out games to choose the epoch before refitting on the full fold.
+    early_stopping_game_fraction: float | None = None
 
 
 def game_groups(shots):
@@ -64,15 +69,20 @@ def select_shots(shots, size, seed):
     return shots.iloc[positions]
 
 
+def split_games(shots, held_fraction, seed):
+    splitter = GroupShuffleSplit(n_splits=1, test_size=held_fraction, random_state=seed)
+    fit_positions, held_positions = next(splitter.split(shots, groups=game_groups(shots)))
+    return shots.iloc[fit_positions], shots.iloc[held_positions]
+
+
 def fitting_cohorts(outer_train, spec, seed):
     if spec.fit_shots is None and spec.calibration_shots is None:
         return outer_train, None
-    splitter = GroupShuffleSplit(n_splits=1, test_size=CALIBRATION_GAME_FRACTION, random_state=seed)
-    fit_positions, cal_positions = next(splitter.split(outer_train, groups=game_groups(outer_train)))
-    fit = select_shots(outer_train.iloc[fit_positions], spec.fit_shots, seed)
+    fit, held = split_games(outer_train, CALIBRATION_GAME_FRACTION, seed)
+    fit = select_shots(fit, spec.fit_shots, seed)
     calibration = None
     if spec.calibration_shots is not None:
-        calibration = select_shots(outer_train.iloc[cal_positions], spec.calibration_shots, seed)
+        calibration = select_shots(held, spec.calibration_shots, seed)
     return fit, calibration
 
 
@@ -82,9 +92,7 @@ def early_stopping_cohorts(outer_train, seed):
     Uses the same game split as the SVM calibration cohort (same seed and fraction), but keeps
     every shot in both parts: boosted trees are fit on all fitting shots.
     """
-    splitter = GroupShuffleSplit(n_splits=1, test_size=CALIBRATION_GAME_FRACTION, random_state=seed)
-    fit_positions, stop_positions = next(splitter.split(outer_train, groups=game_groups(outer_train)))
-    return outer_train.iloc[fit_positions], outer_train.iloc[stop_positions]
+    return split_games(outer_train, CALIBRATION_GAME_FRACTION, seed)
 
 
 def fold_features(fit, cohorts, geometry_only, scaling, drop_features=()):
@@ -96,6 +104,12 @@ def fold_features(fit, cohorts, geometry_only, scaling, drop_features=()):
         levels = category_levels(fit)
         columns = [col for col in feature_columns(levels) if col not in drop_features]
         frames = {role: encode(rows, levels)[columns].copy() for role, rows in cohorts.items()}
+    return scale_fold_features(frames, scaling)
+
+
+def scale_fold_features(frames, scaling):
+    """Apply scaling fitted on the fitting frame to already encoded features."""
+    columns = list(frames["fit"].columns)
     scale_columns = {
         "all": columns,
         "continuous": [col for col in columns if col in NUMERIC and col not in FLAGS],
@@ -152,6 +166,40 @@ def fit_and_check_convergence(estimator, features, target, **fit_params):
     return model, info
 
 
+def fit_mlp_with_early_stopping(estimator, inner_fit, stopping, refit):
+    """Choose the epoch by stopping-game log loss, then refit on the outer training data."""
+    if estimator.solver != "adam" or estimator.early_stopping or estimator.max_iter < 1:
+        raise ValueError("Game-based early stopping requires Adam, a positive epoch limit, and early_stopping=False.")
+    final_model = clone(estimator)
+    # Keep the shuffle RNG moving between partial_fit calls on each model.
+    estimator.set_params(random_state=check_random_state(estimator.random_state))
+    final_model.set_params(random_state=check_random_state(final_model.random_state))
+
+    best_loss = patience_loss = np.inf
+    best_epoch = last_improvement = 0
+    stopped_early = False
+    for epoch in range(1, estimator.max_iter + 1):
+        estimator.partial_fit(*inner_fit, classes=[0, 1])
+        probability = estimator.predict_proba(stopping[0])[:, 1]
+        loss = log_loss(stopping[1], np.clip(probability, EPS, 1 - EPS))
+        if loss < best_loss:
+            best_loss, best_epoch = loss, epoch
+        if loss < patience_loss - estimator.tol:
+            patience_loss, last_improvement = loss, epoch
+        if epoch - last_improvement >= estimator.n_iter_no_change:
+            stopped_early = True
+            break
+
+    for _ in range(best_epoch):
+        final_model.partial_fit(*refit, classes=[0, 1])
+    return final_model, {
+        "converged": stopped_early,
+        "best_epoch": best_epoch,
+        "epochs_checked": epoch,
+        "stopping_log_loss": best_loss,
+    }
+
+
 def svm_internals(model, calibrated, fit_target):
     """Record the Platt sigmoid and, for kernel SVMs, how many goals sit at the C bound."""
     calibrator = calibrated.calibrated_classifiers_[0].calibrators[0]
@@ -175,16 +223,33 @@ def _class_weights(model):
     return weights.get(1, 1.0), weights.get(0, 1.0)
 
 
-def evaluate_candidates(shots, spec, candidates, protocol="grouped", scaling="all", drop_features=()):
+def cohort_fingerprints(cohorts):
+    return {
+        role: {
+            "shots": len(rows), "games": rows[GAME_KEYS].drop_duplicates().shape[0],
+            "ordered_keys_sha256": sha256(rows[KEYS].to_csv(index=False, lineterminator="\n").encode()).hexdigest(),
+        }
+        for role, rows in cohorts.items()
+    }
+
+
+def evaluate_candidates(shots, spec, candidates, protocol="grouped", scaling=None, drop_features=()):
     """Return per-fold metrics, per-shot predictions and reproducible cohort fingerprints."""
+    if scaling is None:
+        scaling = spec.default_scaling
+    if spec.early_stopping_game_fraction is not None and (
+        spec.early_stopping or spec.fit_shots is not None or spec.calibration_shots is not None
+    ):
+        raise ValueError("MLP early stopping requires the full outer training pool for refitting.")
     metrics, predictions, fold_provenance = [], [], []
     for fold, (outer_fit, outer_score) in enumerate(make_folds(shots, protocol), start=1):
+        seed = config.RANDOM_STATE + fold
         early_stop = None
         if spec.early_stopping:
-            fit, early_stop = early_stopping_cohorts(shots.iloc[outer_fit], config.RANDOM_STATE + fold)
+            fit, early_stop = early_stopping_cohorts(shots.iloc[outer_fit], seed)
             calibration = None
         else:
-            fit, calibration = fitting_cohorts(shots.iloc[outer_fit], spec, config.RANDOM_STATE + fold)
+            fit, calibration = fitting_cohorts(shots.iloc[outer_fit], spec, seed)
         cohorts = {"fit": fit, "oof": shots.iloc[outer_score]}
         if calibration is not None:
             cohorts["calibration"] = calibration
@@ -192,25 +257,32 @@ def evaluate_candidates(shots, spec, candidates, protocol="grouped", scaling="al
             cohorts["early_stop"] = early_stop
         assert_disjoint_games(cohorts)
         frames = fold_features(fit, cohorts, spec.geometry_only, scaling, drop_features)
-        fold_provenance.append({
-            "fold": fold,
-            "cohorts": {
-                role: {
-                    "shots": len(rows), "games": rows[GAME_KEYS].drop_duplicates().shape[0],
-                    "ordered_keys_sha256": sha256(rows[KEYS].to_csv(index=False, lineterminator="\n").encode()).hexdigest(),
-                }
-                for role, rows in cohorts.items()
-            },
-        })
+        provenance = {"fold": fold, "cohorts": cohort_fingerprints(cohorts)}
+        stopping_data = None
+        if spec.early_stopping_game_fraction is not None:
+            inner_fit, stop = split_games(fit, spec.early_stopping_game_fraction, seed)
+            inner_cohorts = {"fit": inner_fit, "stop": stop}
+            assert_disjoint_games({**inner_cohorts, "oof": cohorts["oof"]})
+            inner_frames = fold_features(inner_fit, inner_cohorts, spec.geometry_only, scaling, drop_features)
+            stopping_data = {
+                role: (inner_frames[role].to_numpy(), rows[TARGET]) for role, rows in inner_cohorts.items()
+            }
+            frames = {role: frame.to_numpy() for role, frame in frames.items()}
+            provenance["early_stopping"] = cohort_fingerprints(inner_cohorts)
+        fold_provenance.append(provenance)
         outer_rate = shots.iloc[outer_fit][TARGET].mean()
         fit_params = {}
         if early_stop is not None:
             fit_params = {"eval_set": [(frames["early_stop"], early_stop[TARGET])], "verbose": False}
         for candidate, params in candidates.items():
             started = perf_counter()
-            model, convergence = fit_and_check_convergence(
-                clone(spec.estimator).set_params(**params), frames["fit"], fit[TARGET], **fit_params
-            )
+            estimator = clone(spec.estimator).set_params(**params)
+            if stopping_data is None:
+                model, convergence = fit_and_check_convergence(estimator, frames["fit"], fit[TARGET], **fit_params)
+            else:
+                model, convergence = fit_mlp_with_early_stopping(
+                    estimator, stopping_data["fit"], stopping_data["stop"], (frames["fit"], fit[TARGET]),
+                )
             run_info = {"fit_seconds": perf_counter() - started, "outer_training_goal_rate": outer_rate,
                         **convergence}
             calibrated = model
