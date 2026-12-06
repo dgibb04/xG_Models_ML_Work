@@ -166,11 +166,27 @@ Report learned logit coefficients alongside performance. For the context-aware f
 
 ### External shot-level benchmarks
 
-- **MoneyPuck.** Use the published `xGoal` column in the raw snapshot. The current published model was trained on shots from 2023–24 through 2025–26, so reserve its scores for the final comparison. A local `shots_2026.csv` contains 32,107 raw rows, which matches the expected snapshot count. Confirm its provenance against the shared November 24 copy before recording the date and SHA-256 under the [final holdout instructions](README.md#final-holdout-and-stacking). Credit MoneyPuck when reporting results. [Downloads and attribution terms](https://moneypuck.com/data.htm) · [Model methodology](https://www.moneypuck.com/about.htm)
-- **SportsDataverse's hockeyR retrain.** The public 5v5 and special-teams JSON boosters use a documented training window of 2010–11 through 2023–24. They are a candidate external benchmark for 2025–26 and 2026–27. Use hockeyR's play-by-play feature preparation and pin the artifact revision. Its training overlaps our development data, so keep the published boosters out of the stack fit. [Training window and scoring code](https://github.com/sportsdataverse/fastRhockey-nhl-data#model-retrain) · [JSON boosters](https://github.com/sportsdataverse/fastRhockey-nhl-data/tree/main/hockeyR/inst/extdata)
+- **MoneyPuck.** Use the published `xGoal` column in the raw snapshot for the final benchmark and fixed-weight blends. The current published model was trained on shots from 2023–24 through 2025–26. A local `shots_2026.csv` contains 32,107 raw rows, which matches the expected snapshot count. Confirm its provenance against the shared November 24 copy before recording the date and SHA-256 under the [final holdout instructions](README.md#final-holdout-and-stacking). Credit MoneyPuck when reporting results. [Downloads and attribution terms](https://moneypuck.com/data.htm) · [Model methodology](https://www.moneypuck.com/about.htm)
+- **SportsDataverse's hockeyR retrain.** The public 5v5 and special-teams JSON boosters use a documented training window of 2010–11 through 2023–24. Use hockeyR's play-by-play feature preparation and pin the artifact revision. Use the scores as a standalone benchmark and as an input to the separate layer fit on 2025–26. [Training window and scoring code](https://github.com/sportsdataverse/fastRhockey-nhl-data#model-retrain) · [JSON boosters](https://github.com/sportsdataverse/fastRhockey-nhl-data/tree/main/hockeyR/inst/extdata)
 - **Current fastRhockey.** Its public play-by-play includes `xg` and supports downloads in Python or R. The November 13, 2026 model trained on a corpus that already includes part of 2026–27. A pinned version trained before the evaluation window would be needed for an independent benchmark on our frozen snapshot. [Training window](https://fastrhockey.sportsdataverse.org/articles/nhl-expected-goals-xg-model.html) · [Python play-by-play loader](https://py.sportsdataverse.org/docs/nhl/reference/loaders/pbp)
 
 For external data, normalize the season convention and NHL game IDs. Check whether MoneyPuck's in-game event number `id` matches the provider's event ID on a development sample. Cross-check period, elapsed game time, event type, and shooter before accepting the mapping. Where event IDs differ, use unique matches on audited event fields and reject ambiguous rows. Publish coverage by strength and shot type. Compare every model on the same matched shots in each external table and report the full-cohort internal scores separately.
+
+### External blend
+
+The locked context-aware stack supplies one input to a separate second layer. Fit the hockeyR layer on matched 2025–26 shots, using the weight-adjusted probability from the pinned public boosters. Those boosters were trained through 2023–24. Five game-grouped folds compare the hockeyR blend with recalibration of the internal stack alone. The internal stack was selected on 2025–26, so the comparison remains a development diagnostic. Fit one final set of coefficients on all matched 2025–26 shots. Unmatched shots use the internal stack probability.
+
+MoneyPuck trained its current model on a sample that includes 2025–26. Use its published `xGoal` at a fixed 50% weight in the external and full stacks. Recalibrate hockeyR on matched 2025–26 shots before combining it with MoneyPuck. [MoneyPuck methodology](https://moneypuck.com/about.htm)
+
+| Stack | Frozen prediction | Fallback if hockeyR does not match |
+| --- | --- | --- |
+| Internal | Eight-model context stack | Same internal prediction |
+| External | Mean of calibrated hockeyR and MoneyPuck | MoneyPuck |
+| Full | Mean of the fitted internal + hockeyR layer and MoneyPuck | Mean of the internal stack and MoneyPuck |
+
+The primary table includes all three stacks, their standalone inputs, and controls for internal recalibration and internal + MoneyPuck. Report the full cohort and the hockeyR-matched cohort separately. Positive paired log-loss differences favor the reference. Use the segment tables for comparisons by distance, rink area, manpower, shot type, and rebounds.
+
+The `external_blend_v2` manifest stores the fitted hockeyR coefficients and predeclared weights. After confirming the shared snapshot and obtaining the 2026–27 SportsDataverse play-by-play CSV, prepare the snapshot with `python 01_Code/01_data_prep/prepare_data.py --test`, then run `python 01_Code/03_stacking/run_final_holdout.py --hockeyr-pbp PATH`. The runner records the source hashes, saves the aligned predictions, and produces the overall, segment, and paired comparison tables. [Final runner](01_Code/03_stacking/run_final_holdout.py) · [Blend script](01_Code/03_stacking/blend_external.py)
 
 ### First merged prediction set
 

@@ -13,7 +13,7 @@ from xgboost import Booster, DMatrix
 
 from xg_utils import config
 from xg_utils.data import load_model_split
-from xg_utils.features import KEYS, TARGET
+from xg_utils.features import KEYS
 from xg_utils.report_staging import staging_directory
 
 
@@ -104,16 +104,11 @@ def score_pbp(pbp, assets):
     return pd.concat(scored, ignore_index=True), weights
 
 
-def align_with_moneypuck(scored):
-    shots = load_model_split("val", [])[KEYS + [TARGET]]
-    feature_manifest = json.loads((config.PROCESSED_DIR / "feature_manifest.json").read_text(encoding="utf-8"))
-    source = config.RAW_DIR / feature_manifest["source"]
-    if source.stem != config.HISTORICAL_STEM or checksum(source) != feature_manifest["sha256"]:
-        raise ValueError("The historical MoneyPuck source no longer matches the prepared cohort.")
+def align_with_moneypuck(scored, shots, source):
     columns = KEYS + ["period", "time", "event", "teamCode", "shooterPlayerId"]
     raw = pd.read_csv(source, usecols=columns)
-    raw = raw.loc[raw["season"].isin(config.VAL_SEASONS)]
-    match = shots.merge(raw, on=KEYS, how="left", validate="one_to_one")
+    raw = raw.loc[raw["season"].isin(shots["season"].unique())]
+    match = shots[KEYS].merge(raw, on=KEYS, how="left", validate="one_to_one")
     match["nhl_game_id"] = match["season"] * 1_000_000 + match["game_id"]
     match = match.rename(columns={
         "time": "clock_seconds", "event": "shot_event", "teamCode": "shooting_team", "shooterPlayerId": "shooter_id",
@@ -149,7 +144,11 @@ def main():
     if set(events["season"].astype(int)) != {20252026}:
         raise ValueError("hockeyR benchmark input must be the 2025–26 season only.")
     scored, weights = score_pbp(events.loc[regular], assets)
-    predictions, total = align_with_moneypuck(scored)
+    feature_manifest = json.loads((config.PROCESSED_DIR / "feature_manifest.json").read_text(encoding="utf-8"))
+    raw = config.RAW_DIR / feature_manifest["source"]
+    if raw.stem != config.HISTORICAL_STEM or checksum(raw) != feature_manifest["sha256"]:
+        raise ValueError("The historical MoneyPuck source no longer matches the prepared cohort.")
+    predictions, total = align_with_moneypuck(scored, load_model_split("val", []), raw)
     output_dir.parent.mkdir(parents=True, exist_ok=True)
     with staging_directory(output_dir.parent) as scratch:
         staged = Path(scratch) / output_dir.name

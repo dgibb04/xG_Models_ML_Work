@@ -1,0 +1,15 @@
+{
+  "snapshot": {
+    "date": "2026-11-24",
+    "file": "shots_2026.csv",
+    "sha256": "5b925115a7b66efee00ebaf4e2a2e441ddb350bd1772f9b41f2f784c568c28ce",
+    "prepared_sha256": "f6361e42ddd5624a5e264051f2505564d6838bb3038714ee983fd51c5c326ba9"
+  },
+  "prepared_test_sha256": "f6361e42ddd5624a5e264051f2505564d6838bb3038714ee983fd51c5c326ba9",
+  "input_sha256": "38621e47037f1b3b527075da8875e16dbd2e894d7672a40cc3bf0179da53b538",
+  "external_manifest_sha256": "e1ee8b6095cc4701117d7e45434fbe124f948731a8d7c6ac9c8d3547192a41a4",
+  "internal_manifest_sha256": "83d71eea87f9b84333dea396081a75d40ce95772615cd205ef7ef88fc32a17d6",
+  "hockeyr_pbp_sha256": "355de6b489b0c96901a06bd1ace671f838fb17fabdb8c2bba6eba39c58113747",
+  "hockeyr_matched_shots": 31032,
+  "shots": 31836
+}

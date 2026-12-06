@@ -86,7 +86,10 @@ def main():
         prepared, summary = prepare_splits(raw, {"test": config.TEST_SEASONS})
         save_outputs(prepared, summary, manifest["category_levels"], config.PROCESSED_DIR / "test_audit")
         (config.PROCESSED_DIR / "test_audit" / "snapshot.json").write_text(
-            json.dumps({"date": config.TEST_SNAPSHOT_DATE, "file": source.name, "sha256": sha256(source)}, indent=2)
+            json.dumps({
+                "date": config.TEST_SNAPSHOT_DATE, "file": source.name, "sha256": sha256(source),
+                "prepared_sha256": sha256(config.PROCESSED_DIR / "test.csv"),
+            }, indent=2)
             + "\n", encoding="utf-8"
         )
         return

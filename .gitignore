@@ -10,6 +10,7 @@ __pycache__/
 # Large prediction files (keep metrics + figures in Git)
 03_Results/predictions/*.csv
 03_Results/predictions/*.parquet
+03_Results/predictions/*_checkpoints/
 
 # Notebooks / editors / OS
 .ipynb_checkpoints/

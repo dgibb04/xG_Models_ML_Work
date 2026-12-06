@@ -1,0 +1,31 @@
+{
+  "fit_season": 2025,
+  "fit_diagnostic": "five game-grouped folds on 2025\u201326",
+  "internal_stack_manifest_sha256": "83d71eea87f9b84333dea396081a75d40ce95772615cd205ef7ef88fc32a17d6",
+  "hockeyr_boosters": {
+    "xg_model_5v5.json": "753148cc802fc51be014a9f1b86028987598730a94ba3e4a02a54624e835d022",
+    "xg_model_st.json": "1ac5d86aac939b63c19a28fd0ed5a7549fb6dcab1e39dc6df2a13e2e1757d014"
+  },
+  "hockeyr_input": "validation_weight_adjusted.csv",
+  "fits": {
+    "recalibrated_stack": {
+      "intercept": -0.15785792477298513,
+      "coefficients": {
+        "stack_context": 0.965229049261804
+      }
+    },
+    "stack_with_hockeyr": {
+      "intercept": -0.16413005877449913,
+      "coefficients": {
+        "stack_context": 0.97656718837328,
+        "hockeyr": -0.01419606774687494
+      }
+    }
+  },
+  "probability_clip": 1e-06,
+  "moneypuck_probability_weight": 0.5,
+  "moneypuck_weight_source": "equal weight fixed before holdout, no fitting",
+  "hockeyr_missing_fallback": "stack_context",
+  "validation_shots": 111054,
+  "hockeyr_matched_shots": 108238
+}
