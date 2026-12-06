@@ -1,0 +1,240 @@
+{
+  "command": [
+    "python",
+    "01_Code/02_models/cross_validate.py",
+    "--model",
+    "xgboost",
+    "--run-id",
+    "xgb_setup",
+    "--candidate",
+    "max_delta_step=0",
+    "--candidate",
+    "max_delta_step=1"
+  ],
+  "git_head_at_run": "abf626ee9716670819d84ee379d7d30513b92a8f",
+  "code_sha256": {
+    "01_Code/02_models/cross_validate.py": "2c21ab370f05ed70b1ec8eb8bdd92f8ffa2895120474021caf9c924d4731b8c3",
+    "xg_utils/config.py": "37e10cd30178e0172f57cc74f03e607446de69579afd22a2c8cfc15b05871e8f",
+    "xg_utils/cross_validation.py": "a2502341411c0227e8ad5da6515d7a0f84b97dfa3e96579da346a9fd45f897f7",
+    "xg_utils/data.py": "de2854cb934029a3afe5ed859e92d268e2b9eb1d77c47a9a348152cb1147a728",
+    "xg_utils/features.py": "0110b79b1488e89a6a114f02683228fd01c2b69daa125aefc61dc85dde269027",
+    "xg_utils/metrics.py": "b051fe66c0db1cc143a7cde7cfb023bfa651cfc7ce41cfc5f5a30682ad050f38",
+    "xg_utils/svm_diagnostics.py": "08c0e9aa7620d5ed97667fb4af1f3a7c06ec1cf244454746d5ebb91af2322cea",
+    "xg_utils/tracking.py": "bd4ab65a4d02507803069b1629136b1883f30ad8707fb57fc1d9a1a8ebfc2bc2"
+  },
+  "source": {
+    "file": "shots_2021-2025.zip",
+    "sha256": "a0f0a3c1b313b21a346731ae4b794bdd8582248fb3b9412e17b8d5f299744711"
+  },
+  "development_seasons": [
+    2023,
+    2024
+  ],
+  "seed": 4451,
+  "python": "3.13.12",
+  "dependencies": {
+    "numpy": "2.5.5",
+    "pandas": "3.0.1",
+    "scipy": "1.18.1",
+    "scikit-learn": "1.9.1",
+    "threadpoolctl": "3.8.0",
+    "xgboost": "3.4.1"
+  },
+  "model": "xgboost",
+  "protocol": "grouped",
+  "scaling": "all",
+  "dropped_features": [],
+  "fit_shots_per_fold": null,
+  "calibration_shots_per_fold": null,
+  "reserved_calibration_game_fraction": null,
+  "early_stopping_game_fraction": 0.2,
+  "candidates": {
+    "candidate_1": {
+      "objective": "binary:logistic",
+      "base_score": null,
+      "booster": null,
+      "callbacks": null,
+      "colsample_bylevel": null,
+      "colsample_bynode": null,
+      "colsample_bytree": null,
+      "device": null,
+      "early_stopping_rounds": 50,
+      "enable_categorical": true,
+      "eval_metric": "logloss",
+      "feature_types": null,
+      "feature_weights": null,
+      "gamma": null,
+      "grow_policy": null,
+      "importance_type": null,
+      "interaction_constraints": null,
+      "learning_rate": 0.1,
+      "max_bin": null,
+      "max_cat_threshold": null,
+      "max_cat_to_onehot": null,
+      "max_delta_step": 0,
+      "max_depth": 6,
+      "max_leaves": null,
+      "min_child_weight": null,
+      "missing": NaN,
+      "monotone_constraints": null,
+      "multi_strategy": null,
+      "n_estimators": 2000,
+      "n_jobs": 8,
+      "num_parallel_tree": null,
+      "random_state": 4451,
+      "reg_alpha": null,
+      "reg_lambda": null,
+      "sampling_method": null,
+      "scale_pos_weight": null,
+      "subsample": null,
+      "tree_method": "hist",
+      "validate_parameters": null,
+      "verbosity": null
+    },
+    "candidate_2": {
+      "objective": "binary:logistic",
+      "base_score": null,
+      "booster": null,
+      "callbacks": null,
+      "colsample_bylevel": null,
+      "colsample_bynode": null,
+      "colsample_bytree": null,
+      "device": null,
+      "early_stopping_rounds": 50,
+      "enable_categorical": true,
+      "eval_metric": "logloss",
+      "feature_types": null,
+      "feature_weights": null,
+      "gamma": null,
+      "grow_policy": null,
+      "importance_type": null,
+      "interaction_constraints": null,
+      "learning_rate": 0.1,
+      "max_bin": null,
+      "max_cat_threshold": null,
+      "max_cat_to_onehot": null,
+      "max_delta_step": 1,
+      "max_depth": 6,
+      "max_leaves": null,
+      "min_child_weight": null,
+      "missing": NaN,
+      "monotone_constraints": null,
+      "multi_strategy": null,
+      "n_estimators": 2000,
+      "n_jobs": 8,
+      "num_parallel_tree": null,
+      "random_state": 4451,
+      "reg_alpha": null,
+      "reg_lambda": null,
+      "sampling_method": null,
+      "scale_pos_weight": null,
+      "subsample": null,
+      "tree_method": "hist",
+      "validate_parameters": null,
+      "verbosity": null
+    }
+  },
+  "folds": [
+    {
+      "fold": 1,
+      "cohorts": {
+        "fit": {
+          "shots": 144264,
+          "games": 1679,
+          "ordered_keys_sha256": "0a33dae12184ea12fc11be3dc06b786e2d286710a306ff840bb4b7447b947ad7"
+        },
+        "oof": {
+          "shots": 45059,
+          "games": 525,
+          "ordered_keys_sha256": "60aea8311a54db701c2fbf18eb079148cb9204a5f51fbd3d9175ede166308955"
+        },
+        "early_stop": {
+          "shots": 35935,
+          "games": 420,
+          "ordered_keys_sha256": "9dd2cb23238836403a3af0c73dfbe4e6309e0a7ecfaa1c1f1738b00aa55059b0"
+        }
+      }
+    },
+    {
+      "fold": 2,
+      "cohorts": {
+        "fit": {
+          "shots": 144129,
+          "games": 1680,
+          "ordered_keys_sha256": "e84c0b704e1ab822048919dceb4aeaf89b0bf771b45e3531b7e64e36ed0347a8"
+        },
+        "oof": {
+          "shots": 45010,
+          "games": 524,
+          "ordered_keys_sha256": "6b0fbacf0cb38b464dd9de358f27433e1380ab192ff86e492de6176450d122ca"
+        },
+        "early_stop": {
+          "shots": 36119,
+          "games": 420,
+          "ordered_keys_sha256": "5453ac8a3b93471f009631ba75553393cc4505a91e5004a8ab650120916ed82e"
+        }
+      }
+    },
+    {
+      "fold": 3,
+      "cohorts": {
+        "fit": {
+          "shots": 144004,
+          "games": 1679,
+          "ordered_keys_sha256": "ed7b08515b5bd1e8ab5b8bef3261dc60bbecb7987ac5243c8c84754f8cc53d04"
+        },
+        "oof": {
+          "shots": 45068,
+          "games": 525,
+          "ordered_keys_sha256": "82a337b3bbbccef26edb860e9a5529dedd792cb3cf9bae864f227f7f967bc68f"
+        },
+        "early_stop": {
+          "shots": 36186,
+          "games": 420,
+          "ordered_keys_sha256": "edf281ee4e72182f0ba31cbb06104ad44e03ea8a468308fdb48803e37a90b725"
+        }
+      }
+    },
+    {
+      "fold": 4,
+      "cohorts": {
+        "fit": {
+          "shots": 144195,
+          "games": 1679,
+          "ordered_keys_sha256": "8d120e116ea204f0e3791aef0e8386806beba03b6712f5ea9d9e6753fc1a294b"
+        },
+        "oof": {
+          "shots": 45056,
+          "games": 525,
+          "ordered_keys_sha256": "a8522294998a8fd9150513dd4d6b2044b8cc6886dbf30fd1ff28ca515338fb9a"
+        },
+        "early_stop": {
+          "shots": 36007,
+          "games": 420,
+          "ordered_keys_sha256": "9ac72ce581a459eebf22e1242df9189504f1f046616a692c85e74e367ceca065"
+        }
+      }
+    },
+    {
+      "fold": 5,
+      "cohorts": {
+        "fit": {
+          "shots": 143936,
+          "games": 1679,
+          "ordered_keys_sha256": "260b3b8db2cbc74b378766c64ec6ba62a416af1fcea5971706a0078a05d3ce0d"
+        },
+        "oof": {
+          "shots": 45065,
+          "games": 525,
+          "ordered_keys_sha256": "744660857765f2a06de7321ef84519b7d6061766e7191015ec82c59ee6a06542"
+        },
+        "early_stop": {
+          "shots": 36257,
+          "games": 420,
+          "ordered_keys_sha256": "81ebda59e32340c95c1156fba0b66ec45a6ecc050c990beca78a2737ee1f4289"
+        }
+      }
+    }
+  ],
+  "scores_sha256": "dc048a702f851605c2994b9aad9beeb9fb21c8fb041ec58c71db6a62d733ee62"
+}

@@ -1,0 +1,2 @@
+candidate,folds,n_shots,auc,log_loss,brier,xg_per_goal,mean_fold_auc,fold_log_loss_sd
+candidate_1,5,225258,0.75631897,0.21922609,0.05903838,0.99698126,0.75670431,0.00092107

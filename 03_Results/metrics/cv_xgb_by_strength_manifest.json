@@ -1,0 +1,201 @@
+{
+  "command": [
+    "python",
+    "01_Code/02_models/cross_validate.py",
+    "--model",
+    "xgboost_by_strength",
+    "--run-id",
+    "xgb_by_strength",
+    "--scaling",
+    "none",
+    "--candidate",
+    "estimator__learning_rate=0.02,estimator__max_depth=4,estimator__min_child_weight=1,estimator__subsample=0.7,estimator__colsample_bytree=1.0,estimator__gamma=1,estimator__reg_lambda=1"
+  ],
+  "git_head_at_run": "eb1cee9cc4d6bf2684492b497f02a2158c278cba",
+  "code_sha256": {
+    "01_Code/02_models/cross_validate.py": "2e08cca0d786e5c2c466e4c27c4a915d3303bdea7662c83d0ef462ae340e9b5e",
+    "xg_utils/config.py": "37e10cd30178e0172f57cc74f03e607446de69579afd22a2c8cfc15b05871e8f",
+    "xg_utils/cross_validation.py": "6bcd3f660153849361159db293bd3edbc58242620e0972fa740f054d4f65a9e4",
+    "xg_utils/data.py": "de2854cb934029a3afe5ed859e92d268e2b9eb1d77c47a9a348152cb1147a728",
+    "xg_utils/features.py": "0110b79b1488e89a6a114f02683228fd01c2b69daa125aefc61dc85dde269027",
+    "xg_utils/metrics.py": "b051fe66c0db1cc143a7cde7cfb023bfa651cfc7ce41cfc5f5a30682ad050f38",
+    "xg_utils/models.py": "053a02681bf95d09b86d812d1f5576abb8afcd895dd226cbefff8065f94d81f0",
+    "xg_utils/svm_diagnostics.py": "08c0e9aa7620d5ed97667fb4af1f3a7c06ec1cf244454746d5ebb91af2322cea",
+    "xg_utils/tracking.py": "bd4ab65a4d02507803069b1629136b1883f30ad8707fb57fc1d9a1a8ebfc2bc2"
+  },
+  "source": {
+    "file": "shots_2021-2025.zip",
+    "sha256": "a0f0a3c1b313b21a346731ae4b794bdd8582248fb3b9412e17b8d5f299744711"
+  },
+  "development_seasons": [
+    2023,
+    2024
+  ],
+  "seed": 4451,
+  "python": "3.13.12",
+  "dependencies": {
+    "numpy": "2.5.5",
+    "pandas": "3.0.1",
+    "scipy": "1.18.1",
+    "scikit-learn": "1.9.1",
+    "threadpoolctl": "3.8.0",
+    "xgboost": "3.4.1"
+  },
+  "model": "xgboost_by_strength",
+  "protocol": "grouped",
+  "scaling": "none",
+  "dropped_features": [],
+  "fit_shots_per_fold": null,
+  "calibration_shots_per_fold": null,
+  "reserved_calibration_game_fraction": null,
+  "early_stopping_game_fraction": 0.2,
+  "search_plan": null,
+  "candidates": {
+    "candidate_1": {
+      "estimator__objective": "binary:logistic",
+      "estimator__base_score": null,
+      "estimator__booster": null,
+      "estimator__callbacks": null,
+      "estimator__colsample_bylevel": null,
+      "estimator__colsample_bynode": null,
+      "estimator__colsample_bytree": 1.0,
+      "estimator__device": null,
+      "estimator__early_stopping_rounds": 50,
+      "estimator__enable_categorical": true,
+      "estimator__eval_metric": "logloss",
+      "estimator__feature_types": null,
+      "estimator__feature_weights": null,
+      "estimator__gamma": 1,
+      "estimator__grow_policy": null,
+      "estimator__importance_type": null,
+      "estimator__interaction_constraints": null,
+      "estimator__learning_rate": 0.02,
+      "estimator__max_bin": null,
+      "estimator__max_cat_threshold": null,
+      "estimator__max_cat_to_onehot": null,
+      "estimator__max_delta_step": null,
+      "estimator__max_depth": 4,
+      "estimator__max_leaves": null,
+      "estimator__min_child_weight": 1,
+      "estimator__missing": NaN,
+      "estimator__monotone_constraints": null,
+      "estimator__multi_strategy": null,
+      "estimator__n_estimators": 2000,
+      "estimator__n_jobs": 8,
+      "estimator__num_parallel_tree": null,
+      "estimator__random_state": 4451,
+      "estimator__reg_alpha": null,
+      "estimator__reg_lambda": 1,
+      "estimator__sampling_method": null,
+      "estimator__scale_pos_weight": null,
+      "estimator__subsample": 0.7,
+      "estimator__tree_method": "hist",
+      "estimator__validate_parameters": null,
+      "estimator__verbosity": null,
+      "estimator": "XGBClassifier(base_score=None, booster=None, callbacks=None,\n              colsample_bylevel=None, colsample_bynode=None,\n              colsample_bytree=None, device=None, early_stopping_rounds=50,\n              enable_categorical=True, eval_metric='logloss',\n              feature_types=None, feature_weights=None, gamma=None,\n              grow_policy=None, importance_type=None,\n              interaction_constraints=None, learning_rate=0.1, max_bin=None,\n              max_cat_threshold=None, max_cat_to_onehot=None,\n              max_delta_step=None, max_depth=6, max_leaves=None,\n              min_child_weight=None, missing=nan, monotone_constraints=None,\n              multi_strategy=None, n_estimators=2000, n_jobs=8,\n              num_parallel_tree=None, ...)"
+    }
+  },
+  "folds": [
+    {
+      "fold": 1,
+      "cohorts": {
+        "fit": {
+          "shots": 144264,
+          "games": 1679,
+          "ordered_keys_sha256": "0a33dae12184ea12fc11be3dc06b786e2d286710a306ff840bb4b7447b947ad7"
+        },
+        "oof": {
+          "shots": 45059,
+          "games": 525,
+          "ordered_keys_sha256": "60aea8311a54db701c2fbf18eb079148cb9204a5f51fbd3d9175ede166308955"
+        },
+        "early_stop": {
+          "shots": 35935,
+          "games": 420,
+          "ordered_keys_sha256": "9dd2cb23238836403a3af0c73dfbe4e6309e0a7ecfaa1c1f1738b00aa55059b0"
+        }
+      }
+    },
+    {
+      "fold": 2,
+      "cohorts": {
+        "fit": {
+          "shots": 144129,
+          "games": 1680,
+          "ordered_keys_sha256": "e84c0b704e1ab822048919dceb4aeaf89b0bf771b45e3531b7e64e36ed0347a8"
+        },
+        "oof": {
+          "shots": 45010,
+          "games": 524,
+          "ordered_keys_sha256": "6b0fbacf0cb38b464dd9de358f27433e1380ab192ff86e492de6176450d122ca"
+        },
+        "early_stop": {
+          "shots": 36119,
+          "games": 420,
+          "ordered_keys_sha256": "5453ac8a3b93471f009631ba75553393cc4505a91e5004a8ab650120916ed82e"
+        }
+      }
+    },
+    {
+      "fold": 3,
+      "cohorts": {
+        "fit": {
+          "shots": 144004,
+          "games": 1679,
+          "ordered_keys_sha256": "ed7b08515b5bd1e8ab5b8bef3261dc60bbecb7987ac5243c8c84754f8cc53d04"
+        },
+        "oof": {
+          "shots": 45068,
+          "games": 525,
+          "ordered_keys_sha256": "82a337b3bbbccef26edb860e9a5529dedd792cb3cf9bae864f227f7f967bc68f"
+        },
+        "early_stop": {
+          "shots": 36186,
+          "games": 420,
+          "ordered_keys_sha256": "edf281ee4e72182f0ba31cbb06104ad44e03ea8a468308fdb48803e37a90b725"
+        }
+      }
+    },
+    {
+      "fold": 4,
+      "cohorts": {
+        "fit": {
+          "shots": 144195,
+          "games": 1679,
+          "ordered_keys_sha256": "8d120e116ea204f0e3791aef0e8386806beba03b6712f5ea9d9e6753fc1a294b"
+        },
+        "oof": {
+          "shots": 45056,
+          "games": 525,
+          "ordered_keys_sha256": "a8522294998a8fd9150513dd4d6b2044b8cc6886dbf30fd1ff28ca515338fb9a"
+        },
+        "early_stop": {
+          "shots": 36007,
+          "games": 420,
+          "ordered_keys_sha256": "9ac72ce581a459eebf22e1242df9189504f1f046616a692c85e74e367ceca065"
+        }
+      }
+    },
+    {
+      "fold": 5,
+      "cohorts": {
+        "fit": {
+          "shots": 143936,
+          "games": 1679,
+          "ordered_keys_sha256": "260b3b8db2cbc74b378766c64ec6ba62a416af1fcea5971706a0078a05d3ce0d"
+        },
+        "oof": {
+          "shots": 45065,
+          "games": 525,
+          "ordered_keys_sha256": "744660857765f2a06de7321ef84519b7d6061766e7191015ec82c59ee6a06542"
+        },
+        "early_stop": {
+          "shots": 36257,
+          "games": 420,
+          "ordered_keys_sha256": "81ebda59e32340c95c1156fba0b66ec45a6ecc050c990beca78a2737ee1f4289"
+        }
+      }
+    }
+  ],
+  "scores_sha256": "7526b0ed454023d1c3d2bcc758dbdb3c79491b423d93d25eec8e1e6c44660c66"
+}

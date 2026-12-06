@@ -10,7 +10,7 @@ from sklearn.svm import LinearSVC
 
 from xg_utils import config
 from xg_utils.cross_validation import (
-    ModelSpec, assert_disjoint_games, evaluate_candidates, fit_mlp_with_early_stopping,
+    ModelSpec, assert_disjoint_games, early_stopping_cohorts, evaluate_candidates, fit_mlp_with_early_stopping,
     fitting_cohorts, fold_features, make_folds,
 )
 from xg_utils.features import FLAGS, KEYS, NUMERIC, TARGET
@@ -36,6 +36,19 @@ class CrossValidationTest(unittest.TestCase):
             observed.extend(test)
         self.assertEqual(fold, 5)
         self.assertEqual(sorted(observed), list(range(len(self.shots))))
+
+    def test_early_stopping_games_match_the_calibration_games_and_keep_every_shot(self):
+        spec = ModelSpec(LinearSVC(), fit_shots=None, calibration_shots=4)
+        for fold, (train, _) in enumerate(make_folds(self.shots, "grouped"), start=1):
+            outer = self.shots.iloc[train]
+            fit, stop = early_stopping_cohorts(outer, config.RANDOM_STATE + fold)
+            assert_disjoint_games({"fit": fit, "early_stop": stop})
+            self.assertEqual(len(fit) + len(stop), len(outer))
+            # The same seed holds out the same games as the SVM calibration cohort.
+            _, calibration = fitting_cohorts(outer, spec, config.RANDOM_STATE + fold)
+            games = lambda rows: set(rows[["season", "game_id"]].itertuples(index=False, name=None))
+            self.assertTrue(games(calibration) <= games(stop))
+            self.assertEqual(len(games(stop)), round(0.2 * len(games(outer))))
 
     def test_forward_fold_only_fits_earlier_seasons(self):
         for train, score in make_folds(self.shots, "forward"):

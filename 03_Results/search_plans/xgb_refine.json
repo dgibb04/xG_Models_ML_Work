@@ -1,0 +1,173 @@
+{
+  "refine": "xgboost",
+  "base": {
+    "learning_rate": 0.02,
+    "max_depth": 4,
+    "min_child_weight": 1,
+    "subsample": 0.7,
+    "colsample_bytree": 1.0,
+    "gamma": 1,
+    "reg_lambda": 1
+  },
+  "grid": {
+    "learning_rate": [
+      0.01,
+      0.02
+    ],
+    "subsample": [
+      0.5,
+      0.7
+    ],
+    "gamma": [
+      0.5,
+      1,
+      2
+    ]
+  },
+  "one_at_a_time": [
+    {
+      "max_depth": 5
+    },
+    {
+      "min_child_weight": 5
+    }
+  ],
+  "tree_limit": {
+    "learning_rate": 0.01,
+    "n_estimators": 4000
+  },
+  "candidates": {
+    "learning_rate=0.01_subsample=0.5_gamma=0.5": {
+      "learning_rate": 0.01,
+      "max_depth": 4,
+      "min_child_weight": 1,
+      "subsample": 0.5,
+      "colsample_bytree": 1.0,
+      "gamma": 0.5,
+      "reg_lambda": 1,
+      "n_estimators": 4000
+    },
+    "learning_rate=0.01_subsample=0.5_gamma=1": {
+      "learning_rate": 0.01,
+      "max_depth": 4,
+      "min_child_weight": 1,
+      "subsample": 0.5,
+      "colsample_bytree": 1.0,
+      "gamma": 1,
+      "reg_lambda": 1,
+      "n_estimators": 4000
+    },
+    "learning_rate=0.01_subsample=0.5_gamma=2": {
+      "learning_rate": 0.01,
+      "max_depth": 4,
+      "min_child_weight": 1,
+      "subsample": 0.5,
+      "colsample_bytree": 1.0,
+      "gamma": 2,
+      "reg_lambda": 1,
+      "n_estimators": 4000
+    },
+    "learning_rate=0.01_subsample=0.7_gamma=0.5": {
+      "learning_rate": 0.01,
+      "max_depth": 4,
+      "min_child_weight": 1,
+      "subsample": 0.7,
+      "colsample_bytree": 1.0,
+      "gamma": 0.5,
+      "reg_lambda": 1,
+      "n_estimators": 4000
+    },
+    "learning_rate=0.01_subsample=0.7_gamma=1": {
+      "learning_rate": 0.01,
+      "max_depth": 4,
+      "min_child_weight": 1,
+      "subsample": 0.7,
+      "colsample_bytree": 1.0,
+      "gamma": 1,
+      "reg_lambda": 1,
+      "n_estimators": 4000
+    },
+    "learning_rate=0.01_subsample=0.7_gamma=2": {
+      "learning_rate": 0.01,
+      "max_depth": 4,
+      "min_child_weight": 1,
+      "subsample": 0.7,
+      "colsample_bytree": 1.0,
+      "gamma": 2,
+      "reg_lambda": 1,
+      "n_estimators": 4000
+    },
+    "learning_rate=0.02_subsample=0.5_gamma=0.5": {
+      "learning_rate": 0.02,
+      "max_depth": 4,
+      "min_child_weight": 1,
+      "subsample": 0.5,
+      "colsample_bytree": 1.0,
+      "gamma": 0.5,
+      "reg_lambda": 1
+    },
+    "learning_rate=0.02_subsample=0.5_gamma=1": {
+      "learning_rate": 0.02,
+      "max_depth": 4,
+      "min_child_weight": 1,
+      "subsample": 0.5,
+      "colsample_bytree": 1.0,
+      "gamma": 1,
+      "reg_lambda": 1
+    },
+    "learning_rate=0.02_subsample=0.5_gamma=2": {
+      "learning_rate": 0.02,
+      "max_depth": 4,
+      "min_child_weight": 1,
+      "subsample": 0.5,
+      "colsample_bytree": 1.0,
+      "gamma": 2,
+      "reg_lambda": 1
+    },
+    "learning_rate=0.02_subsample=0.7_gamma=0.5": {
+      "learning_rate": 0.02,
+      "max_depth": 4,
+      "min_child_weight": 1,
+      "subsample": 0.7,
+      "colsample_bytree": 1.0,
+      "gamma": 0.5,
+      "reg_lambda": 1
+    },
+    "learning_rate=0.02_subsample=0.7_gamma=1": {
+      "learning_rate": 0.02,
+      "max_depth": 4,
+      "min_child_weight": 1,
+      "subsample": 0.7,
+      "colsample_bytree": 1.0,
+      "gamma": 1,
+      "reg_lambda": 1
+    },
+    "learning_rate=0.02_subsample=0.7_gamma=2": {
+      "learning_rate": 0.02,
+      "max_depth": 4,
+      "min_child_weight": 1,
+      "subsample": 0.7,
+      "colsample_bytree": 1.0,
+      "gamma": 2,
+      "reg_lambda": 1
+    },
+    "max_depth=5": {
+      "learning_rate": 0.02,
+      "max_depth": 5,
+      "min_child_weight": 1,
+      "subsample": 0.7,
+      "colsample_bytree": 1.0,
+      "gamma": 1,
+      "reg_lambda": 1
+    },
+    "min_child_weight=5": {
+      "learning_rate": 0.02,
+      "max_depth": 4,
+      "min_child_weight": 5,
+      "subsample": 0.7,
+      "colsample_bytree": 1.0,
+      "gamma": 1,
+      "reg_lambda": 1
+    }
+  }
+}
