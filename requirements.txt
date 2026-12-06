@@ -3,6 +3,7 @@ numpy
 scikit-learn>=1.8
 threadpoolctl
 xgboost
+lightgbm==4.6.0
 matplotlib
 seaborn
 jupyter

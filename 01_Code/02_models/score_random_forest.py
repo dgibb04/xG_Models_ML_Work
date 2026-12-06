@@ -4,7 +4,6 @@ import argparse
 import json
 from pathlib import Path
 import sys
-from tempfile import TemporaryDirectory
 
 from sklearn.ensemble import RandomForestClassifier
 
@@ -12,6 +11,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from xg_utils import config
 from xg_utils.data import load_feature_columns, load_model_split
 from xg_utils.features import KEYS, TARGET
+from xg_utils.report_staging import staging_directory
 
 LOCKED_MANIFEST = "cv_random_forest_refine_manifest.json"
 LOCKED_CANDIDATE = "candidate_1"
@@ -44,7 +44,7 @@ def main():
     predictions = val[KEYS].assign(pred=model.predict_proba(val[columns])[:, 1])
 
     output.parent.mkdir(parents=True, exist_ok=True)
-    with TemporaryDirectory(dir=output.parent) as temporary:
+    with staging_directory(output.parent) as temporary:
         staged = Path(temporary) / output.name
         predictions.to_csv(staged, index=False)
         output.hardlink_to(staged)

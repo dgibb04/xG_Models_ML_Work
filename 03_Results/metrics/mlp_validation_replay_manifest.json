@@ -1,0 +1,76 @@
+{
+  "locked_manifest": "cv_mlp_refine_manifest.json",
+  "locked_candidate": "candidate_4",
+  "source": {
+    "file": "shots_2021-2025.zip",
+    "sha256": "a0f0a3c1b313b21a346731ae4b794bdd8582248fb3b9412e17b8d5f299744711"
+  },
+  "parameters": {
+    "activation": "relu",
+    "alpha": 0.003,
+    "batch_size": "auto",
+    "beta_1": 0.9,
+    "beta_2": 0.999,
+    "early_stopping": false,
+    "epsilon": 1e-08,
+    "hidden_layer_sizes": [
+      128,
+      64
+    ],
+    "learning_rate": "constant",
+    "learning_rate_init": 0.001,
+    "max_fun": 15000,
+    "max_iter": 100,
+    "momentum": 0.9,
+    "n_iter_no_change": 10,
+    "nesterovs_momentum": true,
+    "power_t": 0.5,
+    "random_state": 4451,
+    "shuffle": true,
+    "solver": "adam",
+    "tol": 0.0001,
+    "validation_fraction": 0.1,
+    "verbose": false,
+    "warm_start": false
+  },
+  "scaling": "continuous",
+  "early_stopping_game_fraction": 0.2,
+  "split_seed": 4451,
+  "cohorts": {
+    "fit": {
+      "shots": 180132,
+      "games": 2099,
+      "ordered_keys_sha256": "3fe2b0978fbe0a3e61992c92b971d01fb72e5da1219d328f05197b87e18bb6f8"
+    },
+    "stop": {
+      "shots": 45126,
+      "games": 525,
+      "ordered_keys_sha256": "ea963e65342b97ee71d70883b6e906ae4ef586fdc4a628ad20265a39579d2192"
+    },
+    "refit": {
+      "shots": 225258,
+      "games": 2624,
+      "ordered_keys_sha256": "3c25554d5071c2e58b409ac593d3838aa3b37ba1c00e52db55cced13d5eb6872"
+    },
+    "validation": {
+      "shots": 111054,
+      "games": 1312,
+      "ordered_keys_sha256": "dd842176707ceac6ba8b8961de4510945f86d58c0a37982f395ee2089d568389"
+    }
+  },
+  "converged": true,
+  "best_epoch": 9,
+  "epochs_checked": 19,
+  "stopping_log_loss": 0.21554145921963672,
+  "original_validation_manifest": "mlp_validation_manifest.json",
+  "original_predictions_sha256": "5825f3046bcb45c7c9bccabc2d6118391dd4f64f6b2049c67e515f0e7a9bd11c",
+  "metrics": {
+    "model": "mlp",
+    "n_shots": 111054,
+    "auc": 0.7623597812036547,
+    "log_loss": 0.22068942867836247,
+    "brier": 0.05966475148256934,
+    "xg_per_goal": 0.9926514754673758
+  },
+  "predictions_sha256": "d8b713cef3424f60a8cbe93ce529cf2acb666282c25ba64b61ee1b882df5b30d"
+}

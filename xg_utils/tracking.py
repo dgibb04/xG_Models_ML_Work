@@ -142,14 +142,15 @@ def segment_labels(shots):
     return states
 
 
-def segment_table(shots, predictions, min_goals=20):
+def segment_table(shots, predictions, min_goals=20, *, labels=None):
     """Score every model within each segment so strengths and failures by situation are visible.
 
     `shots` carries KEYS, TARGET and SEGMENT_COLUMNS plus shotType one-hot columns.
     `predictions` maps a model name to an array aligned with `shots`.
     Segments with fewer than `min_goals` goals report counts and totals but no AUC or slope.
     """
-    labels = segment_labels(shots)
+    if labels is None:
+        labels = segment_labels(shots)
     goals = shots[TARGET].to_numpy()
     rows = []
     for dimension in labels.columns:

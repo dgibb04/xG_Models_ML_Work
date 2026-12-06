@@ -4,7 +4,6 @@ import argparse
 import json
 from pathlib import Path
 import sys
-from tempfile import TemporaryDirectory
 
 from sklearn.neural_network import MLPClassifier
 from threadpoolctl import threadpool_limits
@@ -18,6 +17,8 @@ from xg_utils.cross_validation import (
 )
 from xg_utils.data import load_feature_columns, load_model_split
 from xg_utils.features import KEYS, TARGET
+from xg_utils.metrics import evaluate
+from xg_utils.report_staging import staging_directory
 
 LOCKED_MANIFEST = "cv_mlp_refine_manifest.json"
 LOCKED_CANDIDATE = "candidate_4"
@@ -26,7 +27,7 @@ LOCKED_CANDIDATE = "candidate_4"
 def save_outputs(predictions, record, output, run_record):
     output.parent.mkdir(parents=True, exist_ok=True)
     run_record.parent.mkdir(parents=True, exist_ok=True)
-    with TemporaryDirectory(dir=output.parent) as pred_dir, TemporaryDirectory(dir=run_record.parent) as run_dir:
+    with staging_directory(output.parent) as pred_dir, staging_directory(run_record.parent) as run_dir:
         staged_predictions = Path(pred_dir) / output.name
         staged_record = Path(run_dir) / run_record.name
         predictions.to_csv(staged_predictions, index=False)
@@ -42,12 +43,15 @@ def save_outputs(predictions, record, output, run_record):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.parse_args()
+    parser.add_argument("--restore-predictions", action="store_true",
+                        help="Recover the missing prediction CSV using the saved validation manifest.")
+    args = parser.parse_args()
     output = config.PRED_DIR / "mlp_val.csv"
     run_record = config.METRICS_DIR / "mlp_validation_manifest.json"
-    for path in (output, run_record):
-        if path.exists():
-            parser.error(f"Validation output already exists at {path}.")
+    if output.exists():
+        parser.error(f"Validation output already exists at {output}.")
+    if args.restore_predictions != run_record.exists():
+        parser.error("Use --restore-predictions only when the validation manifest already exists.")
 
     path = config.METRICS_DIR / LOCKED_MANIFEST
     locked = json.loads(path.read_text(encoding="utf-8"))
@@ -90,7 +94,29 @@ def main():
         }),
         **training,
     }
-    save_outputs(predictions, record, output, run_record)
+    if args.restore_predictions:
+        recorded = json.loads(run_record.read_text(encoding="utf-8"))
+        expected_checksum = recorded.pop("predictions_sha256")
+        if any(record[key] != recorded[key] for key in (
+            "locked_manifest", "locked_candidate", "source", "parameters", "scaling",
+            "early_stopping_game_fraction", "split_seed", "cohorts", "best_epoch",
+        )):
+            raise ValueError("The recovered MLP run differs from the recorded validation recipe.")
+        output.parent.mkdir(parents=True, exist_ok=True)
+        with staging_directory(output.parent) as temporary:
+            staged = Path(temporary) / output.name
+            predictions.to_csv(staged, index=False)
+            if checksum(staged) == expected_checksum:
+                output.hardlink_to(staged)
+            else:
+                record["original_validation_manifest"] = run_record.name
+                record["original_predictions_sha256"] = expected_checksum
+                record["metrics"] = evaluate(val[TARGET], probability, "mlp")
+                replay = run_record.with_name("mlp_validation_replay_manifest.json")
+                save_outputs(predictions, record, output, replay)
+                print("Saved the locked MLP replay with its own checksum and metrics.")
+    else:
+        save_outputs(predictions, record, output, run_record)
     print(f"Selected epoch {training['best_epoch']} and saved {len(predictions):,} predictions to {output}")
 
 

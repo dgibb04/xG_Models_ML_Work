@@ -1,0 +1,118 @@
+{
+  "source": {
+    "file": "shots_2021-2025.zip",
+    "sha256": "a0f0a3c1b313b21a346731ae4b794bdd8582248fb3b9412e17b8d5f299744711"
+  },
+  "baseline_manifest_sha256": "21d1fd091ff6f1659b0d18b0283a63133898a2993e94911ae94971c8e1f2dc2e",
+  "baseline_replay": {
+    "maximum_prediction_difference": 1.1102230246251565e-16,
+    "trees": 376,
+    "cohorts": {
+      "early_fit": {
+        "shots": 144264,
+        "games": 1679,
+        "ordered_keys_sha256": "0a33dae12184ea12fc11be3dc06b786e2d286710a306ff840bb4b7447b947ad7"
+      },
+      "early_stop": {
+        "shots": 35935,
+        "games": 420,
+        "ordered_keys_sha256": "9dd2cb23238836403a3af0c73dfbe4e6309e0a7ecfaa1c1f1738b00aa55059b0"
+      },
+      "refit": {
+        "shots": 180199,
+        "games": 2099,
+        "ordered_keys_sha256": "199d419799859825fd289f505004c79d98a9ddfb4cdf5b415efdb4690192c355"
+      },
+      "assessment": {
+        "shots": 45059,
+        "games": 525,
+        "ordered_keys_sha256": "60aea8311a54db701c2fbf18eb079148cb9204a5f51fbd3d9175ede166308955"
+      }
+    },
+    "fit_auc": 0.8398323960571993,
+    "assessment_auc": 0.7927175450363643,
+    "fold": 1,
+    "seconds": 5.678853399993386
+  },
+  "lightgbm_version": "4.6.0",
+  "features": [
+    "shotDistance",
+    "shotAngleAbs",
+    "xCordAdjusted",
+    "yCordAdjusted",
+    "timeSinceLastEvent",
+    "distanceFromLastEvent",
+    "speedFromLastEvent",
+    "shotRebound",
+    "shotRush",
+    "offWing",
+    "shootingSkaters",
+    "defendingSkaters",
+    "scoreDiff",
+    "period",
+    "shooterTimeOnIce",
+    "shotAnglePlusRebound",
+    "shotAngleReboundRoyalRoad",
+    "shotAnglePlusReboundSpeed",
+    "lastEventShotAngle",
+    "lastEventShotDistance",
+    "timeSinceFaceoff",
+    "shooterTimeOnIceSinceFaceoff",
+    "timeDifferenceSinceChange",
+    "averageRestDifference",
+    "shootingTeamForwardsOnIce",
+    "defendingTeamForwardsOnIce",
+    "shootingTeamAverageTimeOnIce",
+    "defendingTeamAverageTimeOnIce",
+    "shootingTeamMaxTimeOnIce",
+    "defendingTeamMaxTimeOnIce",
+    "defendingTeamMinTimeOnIce",
+    "defendingTeamAverageTimeOnIceOfDefencemen",
+    "shootingTeamAverageTimeOnIceOfForwards",
+    "shotType",
+    "lastEventCategory",
+    "playerPositionThatDidEvent",
+    "shooterLeftRight",
+    "arena_distance",
+    "arena_angle",
+    "seconds_left",
+    "last_event_same_team",
+    "delta_x",
+    "delta_y",
+    "cross_ice"
+  ],
+  "early_stopping": {
+    "patience": 50,
+    "max_trees": 1600,
+    "held_game_fraction": 0.2
+  },
+  "tuning_script_sha256": "abd042f9fef0b16c54a506d32cafcb05760cdd5f80e8efeef13d27ca89d85cc1",
+  "base_scorer_sha256": "20ed7d4c9f4912ae9796b4cebd77677abfe1e653d0aa19963683d28f7d20dbe7",
+  "coarse_continuation": {
+    "prior_run": "lightgbm_tuning_v1",
+    "coarse_summary_sha256": "4b05f6cc4fe74b713bac3c304fe9ef5fc9a0dad1f14e8303f03d6eb702af519d",
+    "prior_manifest_sha256": "75f2b31ee4e058265cf78e64f241ece19f867750ed4f1fed72692ed28f6872de",
+    "starting_candidate": "d4_leaves15_min25",
+    "original_improvement_rule_met": false,
+    "starting_candidate_replayed_log_loss": 0.20663147368189683,
+    "selection_override": "User selected the prior coarse winner for the new stack version."
+  },
+  "selection": "d5_leaves23_min25",
+  "parameters": {
+    "max_depth": 5,
+    "num_leaves": 23,
+    "learning_rate": 0.04,
+    "subsample": 0.85,
+    "subsample_freq": 1,
+    "colsample_bytree": 0.8,
+    "min_child_samples": 25,
+    "reg_lambda": 2,
+    "n_jobs": 4,
+    "random_state": 4451,
+    "device_type": "cpu",
+    "deterministic": true,
+    "force_col_wise": true,
+    "verbosity": -1
+  },
+  "candidate_id": "money_lightgbm_coarse_v2"
+}

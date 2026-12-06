@@ -1,0 +1,993 @@
+stack,dimension,segment,model,n_shots,logit_coefficient
+stack_context,overall,all shots,logistic,111054,0.2544934213130261
+stack_context,overall,all shots,xgboost,111054,-0.07013583835058118
+stack_context,overall,all shots,random_forest,111054,0.012793760515643746
+stack_context,overall,all shots,mlp,111054,0.1738868121390606
+stack_context,overall,all shots,polynomial_explicit_svm,111054,0.05252463159818795
+stack_context,overall,all shots,rbf_svm,111054,-0.17919582422121536
+stack_context,overall,all shots,linear_full_svm,111054,-0.1579361003693526
+stack_context,overall,all shots,money_lightgbm,111054,0.9394131614386803
+stack_context,manpower,advantage,logistic,18492,0.26224934565516045
+stack_context,manpower,advantage,xgboost,18492,-0.025648069462157256
+stack_context,manpower,advantage,random_forest,18492,0.13676766569881796
+stack_context,manpower,advantage,mlp,18492,0.16882540666660828
+stack_context,manpower,advantage,polynomial_explicit_svm,18492,0.03979740837048805
+stack_context,manpower,advantage,rbf_svm,18492,-0.1469614554437618
+stack_context,manpower,advantage,linear_full_svm,18492,-0.17939777157370834
+stack_context,manpower,advantage,money_lightgbm,18492,0.7380662112033782
+stack_context,manpower,disadvantage,logistic,2488,0.22411747201666124
+stack_context,manpower,disadvantage,xgboost,2488,-0.0307164110366835
+stack_context,manpower,disadvantage,random_forest,2488,-0.022189310318780787
+stack_context,manpower,disadvantage,mlp,2488,0.2277184017243436
+stack_context,manpower,disadvantage,polynomial_explicit_svm,2488,0.08266650394749402
+stack_context,manpower,disadvantage,rbf_svm,2488,-0.19320152727914022
+stack_context,manpower,disadvantage,linear_full_svm,2488,-0.21673517242815424
+stack_context,manpower,disadvantage,money_lightgbm,2488,0.988897796948403
+stack_context,manpower,even,logistic,90074,0.25374018296360895
+stack_context,manpower,even,xgboost,90074,-0.08035791528112397
+stack_context,manpower,even,random_forest,90074,-0.011691524632248089
+stack_context,manpower,even,mlp,90074,0.17343898607502886
+stack_context,manpower,even,polynomial_explicit_svm,90074,0.054304932612038254
+stack_context,manpower,even,rbf_svm,90074,-0.18542660955576865
+stack_context,manpower,even,linear_full_svm,90074,-0.15190593278277664
+stack_context,manpower,even,money_lightgbm,90074,0.9793824092860394
+stack_context,score,leading 1,logistic,18160,0.2545826136666495
+stack_context,score,leading 1,xgboost,18160,-0.07180549203396118
+stack_context,score,leading 1,random_forest,18160,0.008574777895141363
+stack_context,score,leading 1,mlp,18160,0.17439146428268695
+stack_context,score,leading 1,polynomial_explicit_svm,18160,0.052926031811991424
+stack_context,score,leading 1,rbf_svm,18160,-0.17988374202717614
+stack_context,score,leading 1,linear_full_svm,18160,-0.1575690085989586
+stack_context,score,leading 1,money_lightgbm,18160,0.9460469097037488
+stack_context,score,leading 2+,logistic,13623,0.254140107251751
+stack_context,score,leading 2+,xgboost,13623,-0.07164213144739182
+stack_context,score,leading 2+,random_forest,13623,0.009976143483079094
+stack_context,score,leading 2+,mlp,13623,0.17471583990623427
+stack_context,score,leading 2+,polynomial_explicit_svm,13623,0.05348772161408033
+stack_context,score,leading 2+,rbf_svm,13623,-0.17928530340696933
+stack_context,score,leading 2+,linear_full_svm,13623,-0.15859063149345942
+stack_context,score,leading 2+,money_lightgbm,13623,0.9440225789192948
+stack_context,score,tied,logistic,39733,0.25435363980559444
+stack_context,score,tied,xgboost,39733,-0.07175045985278071
+stack_context,score,tied,random_forest,39733,0.009188958970428793
+stack_context,score,tied,mlp,39733,0.17338894361885165
+stack_context,score,tied,polynomial_explicit_svm,39733,0.05340155218875154
+stack_context,score,tied,rbf_svm,39733,-0.18064556808248367
+stack_context,score,tied,linear_full_svm,39733,-0.1572659098125162
+stack_context,score,tied,money_lightgbm,39733,0.9461299137396092
+stack_context,score,trailing 1,logistic,21725,0.2549073928827326
+stack_context,score,trailing 1,xgboost,21725,-0.06737387476823194
+stack_context,score,trailing 1,random_forest,21725,0.016435713992326257
+stack_context,score,trailing 1,mlp,21725,0.17398944080370088
+stack_context,score,trailing 1,polynomial_explicit_svm,21725,0.051350415976248225
+stack_context,score,trailing 1,rbf_svm,21725,-0.17749236406023317
+stack_context,score,trailing 1,linear_full_svm,21725,-0.1580717280892091
+stack_context,score,trailing 1,money_lightgbm,21725,0.9304364322162767
+stack_context,score,trailing 2+,logistic,17813,0.2544796039098854
+stack_context,score,trailing 2+,xgboost,17813,-0.06704869755069409
+stack_context,score,trailing 2+,random_forest,17813,0.022848735070073074
+stack_context,score,trailing 2+,mlp,17813,0.1737236657837971
+stack_context,score,trailing 2+,polynomial_explicit_svm,17813,0.0508549266294911
+stack_context,score,trailing 2+,rbf_svm,17813,-0.17726989578994531
+stack_context,score,trailing 2+,linear_full_svm,17813,-0.1591392597601092
+stack_context,score,trailing 2+,money_lightgbm,17813,0.9250910236938785
+stack_context,period,1,logistic,35826,0.25358257145490537
+stack_context,period,1,xgboost,35826,-0.07082593205651697
+stack_context,period,1,random_forest,35826,0.010703213187249897
+stack_context,period,1,mlp,35826,0.17349114991908465
+stack_context,period,1,polynomial_explicit_svm,35826,0.05259045878589203
+stack_context,period,1,rbf_svm,35826,-0.18030530248663268
+stack_context,period,1,linear_full_svm,35826,-0.15755529168806826
+stack_context,period,1,money_lightgbm,35826,0.9454368205767325
+stack_context,period,2,logistic,38492,0.25554492988256877
+stack_context,period,2,xgboost,38492,-0.07132008544245219
+stack_context,period,2,random_forest,38492,0.010150700424897914
+stack_context,period,2,mlp,38492,0.17415399186297428
+stack_context,period,2,polynomial_explicit_svm,38492,0.05264694907343276
+stack_context,period,2,rbf_svm,38492,-0.17886872830984343
+stack_context,period,2,linear_full_svm,38492,-0.15686627185694443
+stack_context,period,2,money_lightgbm,38492,0.9399208890105385
+stack_context,period,3,logistic,35064,0.25372919060449645
+stack_context,period,3,xgboost,35064,-0.06743553427147143
+stack_context,period,3,random_forest,35064,0.018574349171147597
+stack_context,period,3,mlp,35064,0.17423790300265704
+stack_context,period,3,polynomial_explicit_svm,35064,0.05185524381403271
+stack_context,period,3,rbf_svm,35064,-0.17849572712646408
+stack_context,period,3,linear_full_svm,35064,-0.15969852969343565
+stack_context,period,3,money_lightgbm,35064,0.9322750247305779
+stack_context,period,4,logistic,1672,0.2658297997353213
+stack_context,period,4,xgboost,1672,-0.08471486111418773
+stack_context,period,4,random_forest,1672,-0.0027911336330168814
+stack_context,period,4,mlp,1672,0.16885096448285664
+stack_context,period,4,polynomial_explicit_svm,1672,0.06233614127510696
+stack_context,period,4,rbf_svm,1672,-0.1776351854736336
+stack_context,period,4,linear_full_svm,1672,-0.1537643713595808
+stack_context,period,4,money_lightgbm,1672,0.94835129753741
+stack_context,rebound,0,logistic,102046,0.25314806119273825
+stack_context,rebound,0,xgboost,102046,-0.07594317785657366
+stack_context,rebound,0,random_forest,102046,0.008383900539375756
+stack_context,rebound,0,mlp,102046,0.18353081005308378
+stack_context,rebound,0,polynomial_explicit_svm,102046,0.057038722205031214
+stack_context,rebound,0,rbf_svm,102046,-0.17919962877106071
+stack_context,rebound,0,linear_full_svm,102046,-0.15904835998870143
+stack_context,rebound,0,money_lightgbm,102046,0.9330942662999654
+stack_context,rebound,1,logistic,9008,0.2697341649669878
+stack_context,rebound,1,xgboost,9008,-0.0043481199637574386
+stack_context,rebound,1,random_forest,9008,0.06275030704520006
+stack_context,rebound,1,mlp,9008,0.06463598941099563
+stack_context,rebound,1,polynomial_explicit_svm,9008,0.0013873214221301385
+stack_context,rebound,1,rbf_svm,9008,-0.17915272485470501
+stack_context,rebound,1,linear_full_svm,9008,-0.14533600655096107
+stack_context,rebound,1,money_lightgbm,9008,1.0109959737527672
+stack_context,rush,0,logistic,110990,0.25450267937024684
+stack_context,rush,0,xgboost,110990,-0.07015743087809172
+stack_context,rush,0,random_forest,110990,0.012769794285234276
+stack_context,rush,0,mlp,110990,0.1739177042870569
+stack_context,rush,0,polynomial_explicit_svm,110990,0.05252936854309316
+stack_context,rush,0,rbf_svm,110990,-0.17919144043406027
+stack_context,rush,0,linear_full_svm,110990,-0.1579261322924561
+stack_context,rush,0,money_lightgbm,110990,0.939374565739927
+stack_context,rush,1,logistic,64,0.23843792489217502
+stack_context,rush,1,xgboost,64,-0.03268967228191508
+stack_context,rush,1,random_forest,64,0.05435644665856482
+stack_context,rush,1,mlp,64,0.12031306985610718
+stack_context,rush,1,polynomial_explicit_svm,64,0.0443097329258304
+stack_context,rush,1,rbf_svm,64,-0.18679827010154532
+stack_context,rush,1,linear_full_svm,64,-0.17522292622471827
+stack_context,rush,1,money_lightgbm,64,1.0063465458857708
+stack_context,shot type,BACK,logistic,8000,0.25305600839178954
+stack_context,shot type,BACK,xgboost,8000,0.002089398219906773
+stack_context,shot type,BACK,random_forest,8000,0.03977845201189016
+stack_context,shot type,BACK,mlp,8000,0.14613868497490884
+stack_context,shot type,BACK,polynomial_explicit_svm,8000,0.025687693968124925
+stack_context,shot type,BACK,rbf_svm,8000,-0.17099539496727956
+stack_context,shot type,BACK,linear_full_svm,8000,-0.21402106678435728
+stack_context,shot type,BACK,money_lightgbm,8000,1.0429972040625066
+stack_context,shot type,DEFL,logistic,1810,0.23509056537637243
+stack_context,shot type,DEFL,xgboost,1810,-0.06461102834446543
+stack_context,shot type,DEFL,random_forest,1810,0.16084753746979497
+stack_context,shot type,DEFL,mlp,1810,0.04452434360522603
+stack_context,shot type,DEFL,polynomial_explicit_svm,1810,-0.010025385227567364
+stack_context,shot type,DEFL,rbf_svm,1810,-0.24656436433133286
+stack_context,shot type,DEFL,linear_full_svm,1810,-0.12075809725054824
+stack_context,shot type,DEFL,money_lightgbm,1810,0.9798132820078658
+stack_context,shot type,SLAP,logistic,13181,0.2755747302716831
+stack_context,shot type,SLAP,xgboost,13181,-0.04553653048231814
+stack_context,shot type,SLAP,random_forest,13181,-0.03445234638131083
+stack_context,shot type,SLAP,mlp,13181,0.24318051387615042
+stack_context,shot type,SLAP,polynomial_explicit_svm,13181,-0.002868144709622436
+stack_context,shot type,SLAP,rbf_svm,13181,-0.1271149196820748
+stack_context,shot type,SLAP,linear_full_svm,13181,-0.15194686150880518
+stack_context,shot type,SLAP,money_lightgbm,13181,0.8201233772416248
+stack_context,shot type,SNAP,logistic,27604,0.2707583779128768
+stack_context,shot type,SNAP,xgboost,27604,-0.07264646473248039
+stack_context,shot type,SNAP,random_forest,27604,-0.05567903919350287
+stack_context,shot type,SNAP,mlp,27604,0.14267545093885053
+stack_context,shot type,SNAP,polynomial_explicit_svm,27604,0.05415881287391685
+stack_context,shot type,SNAP,rbf_svm,27604,-0.193112134913708
+stack_context,shot type,SNAP,linear_full_svm,27604,-0.13982580899921018
+stack_context,shot type,SNAP,money_lightgbm,27604,1.0125651321910798
+stack_context,shot type,TIP,logistic,10630,0.24734385474925757
+stack_context,shot type,TIP,xgboost,10630,-0.06457207796081735
+stack_context,shot type,TIP,random_forest,10630,0.13167538669561876
+stack_context,shot type,TIP,mlp,10630,0.14009769904786037
+stack_context,shot type,TIP,polynomial_explicit_svm,10630,0.10510364155339803
+stack_context,shot type,TIP,rbf_svm,10630,-0.14070337957812598
+stack_context,shot type,TIP,linear_full_svm,10630,-0.14613983800656918
+stack_context,shot type,TIP,money_lightgbm,10630,0.7872189542090807
+stack_context,shot type,UNKNOWN,logistic,1163,0.28198128090033103
+stack_context,shot type,UNKNOWN,xgboost,1163,-0.009706053093733976
+stack_context,shot type,UNKNOWN,random_forest,1163,0.13144320973223733
+stack_context,shot type,UNKNOWN,mlp,1163,0.03910014208718124
+stack_context,shot type,UNKNOWN,polynomial_explicit_svm,1163,0.06539200850188245
+stack_context,shot type,UNKNOWN,rbf_svm,1163,-0.18945108173037842
+stack_context,shot type,UNKNOWN,linear_full_svm,1163,-0.12226767695327354
+stack_context,shot type,UNKNOWN,money_lightgbm,1163,0.9569494363774713
+stack_context,shot type,WRAP,logistic,731,0.3006935916004428
+stack_context,shot type,WRAP,xgboost,731,-0.10955224884508953
+stack_context,shot type,WRAP,random_forest,731,0.08811179914790909
+stack_context,shot type,WRAP,mlp,731,0.09917877998331011
+stack_context,shot type,WRAP,polynomial_explicit_svm,731,0.08233935067460967
+stack_context,shot type,WRAP,rbf_svm,731,-0.16247218367190366
+stack_context,shot type,WRAP,linear_full_svm,731,-0.13139013932209176
+stack_context,shot type,WRAP,money_lightgbm,731,0.939869469478122
+stack_context,shot type,WRIST,logistic,47935,0.24051672505020388
+stack_context,shot type,WRIST,xgboost,47935,-0.08981563729010385
+stack_context,shot type,WRIST,random_forest,47935,0.024732025832235743
+stack_context,shot type,WRIST,mlp,47935,0.19422426824147263
+stack_context,shot type,WRIST,polynomial_explicit_svm,47935,0.061229316718984954
+stack_context,shot type,WRIST,rbf_svm,47935,-0.19287000263201012
+stack_context,shot type,WRIST,linear_full_svm,47935,-0.16594183391690911
+stack_context,shot type,WRIST,money_lightgbm,47935,0.9445945791825273
+stack_context,distance,0-10 ft,logistic,16141,0.2761719547847577
+stack_context,distance,0-10 ft,xgboost,16141,-0.07621988509698854
+stack_context,distance,0-10 ft,random_forest,16141,0.1635395834114737
+stack_context,distance,0-10 ft,mlp,16141,0.09871985804808428
+stack_context,distance,0-10 ft,polynomial_explicit_svm,16141,0.034531602577372096
+stack_context,distance,0-10 ft,rbf_svm,16141,-0.1928436455006251
+stack_context,distance,0-10 ft,linear_full_svm,16141,-0.16251291586079275
+stack_context,distance,0-10 ft,money_lightgbm,16141,0.9227745016566746
+stack_context,distance,10-20 ft,logistic,18708,0.2379346400324152
+stack_context,distance,10-20 ft,xgboost,18708,0.030971767118292755
+stack_context,distance,10-20 ft,random_forest,18708,-0.020216015093333903
+stack_context,distance,10-20 ft,mlp,18708,0.11703734196269293
+stack_context,distance,10-20 ft,polynomial_explicit_svm,18708,0.026775000349559642
+stack_context,distance,10-20 ft,rbf_svm,18708,-0.1393255749797185
+stack_context,distance,10-20 ft,linear_full_svm,18708,-0.1257537295181954
+stack_context,distance,10-20 ft,money_lightgbm,18708,0.9431140263930294
+stack_context,distance,20-30 ft,logistic,17320,0.25030942731402184
+stack_context,distance,20-30 ft,xgboost,17320,-0.17871318101495187
+stack_context,distance,20-30 ft,random_forest,17320,0.09596502123745375
+stack_context,distance,20-30 ft,mlp,17320,0.19584140422366822
+stack_context,distance,20-30 ft,polynomial_explicit_svm,17320,0.07016481492805669
+stack_context,distance,20-30 ft,rbf_svm,17320,-0.17566559123407904
+stack_context,distance,20-30 ft,linear_full_svm,17320,-0.19145175502748704
+stack_context,distance,20-30 ft,money_lightgbm,17320,0.9777408856029783
+stack_context,distance,30-40 ft,logistic,20158,0.29073515473232536
+stack_context,distance,30-40 ft,xgboost,20158,-0.08757990315233151
+stack_context,distance,30-40 ft,random_forest,20158,-0.10184277472712806
+stack_context,distance,30-40 ft,mlp,20158,0.19434381435422696
+stack_context,distance,30-40 ft,polynomial_explicit_svm,20158,0.13742472611847836
+stack_context,distance,30-40 ft,rbf_svm,20158,-0.19463212994449483
+stack_context,distance,30-40 ft,linear_full_svm,20158,-0.14053217585904343
+stack_context,distance,30-40 ft,money_lightgbm,20158,0.8815295089242832
+stack_context,distance,40-60 ft,logistic,26895,0.2544301148123098
+stack_context,distance,40-60 ft,xgboost,26895,-0.0796507928103649
+stack_context,distance,40-60 ft,random_forest,26895,-0.027656221895296415
+stack_context,distance,40-60 ft,mlp,26895,0.21462401358842595
+stack_context,distance,40-60 ft,polynomial_explicit_svm,26895,0.01789380377410079
+stack_context,distance,40-60 ft,rbf_svm,26895,-0.17685946652525755
+stack_context,distance,40-60 ft,linear_full_svm,26895,-0.14859108807120056
+stack_context,distance,40-60 ft,money_lightgbm,26895,0.9480260951314241
+stack_context,distance,60+ ft,logistic,11832,0.1956256908839973
+stack_context,distance,60+ ft,xgboost,11832,-0.011415144567743642
+stack_context,distance,60+ ft,random_forest,11832,0.024843952655218028
+stack_context,distance,60+ ft,mlp,11832,0.20672630465955819
+stack_context,distance,60+ ft,polynomial_explicit_svm,11832,0.026037276674236748
+stack_context,distance,60+ ft,rbf_svm,11832,-0.20779775663662162
+stack_context,distance,60+ ft,linear_full_svm,11832,-0.20440877552104605
+stack_context,distance,60+ ft,money_lightgbm,11832,0.9791922739444789
+stack_context,rink area,behind goal line,logistic,1622,0.2550947157798277
+stack_context,rink area,behind goal line,xgboost,1622,-0.05254416548954386
+stack_context,rink area,behind goal line,random_forest,1622,0.0708608177949573
+stack_context,rink area,behind goal line,mlp,1622,0.08631335180061406
+stack_context,rink area,behind goal line,polynomial_explicit_svm,1622,0.06542081297413384
+stack_context,rink area,behind goal line,rbf_svm,1622,-0.15149091549826948
+stack_context,rink area,behind goal line,linear_full_svm,1622,-0.17360187857190526
+stack_context,rink area,behind goal line,money_lightgbm,1622,0.9896989605891704
+stack_context,rink area,high slot,logistic,16943,0.26918843636184
+stack_context,rink area,high slot,xgboost,16943,-0.131887143687204
+stack_context,rink area,high slot,random_forest,16943,-0.0421400841771961
+stack_context,rink area,high slot,mlp,16943,0.1954596463517246
+stack_context,rink area,high slot,polynomial_explicit_svm,16943,0.11684281683030365
+stack_context,rink area,high slot,rbf_svm,16943,-0.18419312264941104
+stack_context,rink area,high slot,linear_full_svm,16943,-0.16982577761495338
+stack_context,rink area,high slot,money_lightgbm,16943,0.9479068526890247
+stack_context,rink area,low slot,logistic,40072,0.2572418960293153
+stack_context,rink area,low slot,xgboost,40072,-0.04229001633330052
+stack_context,rink area,low slot,random_forest,40072,0.07066416458035991
+stack_context,rink area,low slot,mlp,40072,0.12073377240891016
+stack_context,rink area,low slot,polynomial_explicit_svm,40072,0.03122052655593828
+stack_context,rink area,low slot,rbf_svm,40072,-0.16441208739093352
+stack_context,rink area,low slot,linear_full_svm,40072,-0.14672277027441136
+stack_context,rink area,low slot,money_lightgbm,40072,0.9377833004455095
+stack_context,rink area,neutral or defensive zone,logistic,2434,0.14136188968690014
+stack_context,rink area,neutral or defensive zone,xgboost,2434,0.022113866175265055
+stack_context,rink area,neutral or defensive zone,random_forest,2434,0.09741856683840294
+stack_context,rink area,neutral or defensive zone,mlp,2434,0.15856258862878886
+stack_context,rink area,neutral or defensive zone,polynomial_explicit_svm,2434,0.1082959871289577
+stack_context,rink area,neutral or defensive zone,rbf_svm,2434,-0.2145474875613793
+stack_context,rink area,neutral or defensive zone,linear_full_svm,2434,-0.2631763924463976
+stack_context,rink area,neutral or defensive zone,money_lightgbm,2434,1.0120759423420647
+stack_context,rink area,outside slot,logistic,18354,0.2554176037540078
+stack_context,rink area,outside slot,xgboost,18354,-0.10928533288831678
+stack_context,rink area,outside slot,random_forest,18354,0.008949287457617422
+stack_context,rink area,outside slot,mlp,18354,0.1998322795990744
+stack_context,rink area,outside slot,polynomial_explicit_svm,18354,0.12331610789466675
+stack_context,rink area,outside slot,rbf_svm,18354,-0.20532167314911062
+stack_context,rink area,outside slot,linear_full_svm,18354,-0.1692904328073081
+stack_context,rink area,outside slot,money_lightgbm,18354,0.9058844776970308
+stack_context,rink area,point,logistic,31629,0.25127833025823026
+stack_context,rink area,point,xgboost,31629,-0.0576190045907084
+stack_context,rink area,point,random_forest,31629,-0.038356727581992864
+stack_context,rink area,point,mlp,31629,0.2202866439684985
+stack_context,rink area,point,polynomial_explicit_svm,31629,-0.0009711082808457927
+stack_context,rink area,point,rbf_svm,31629,-0.1787886743634961
+stack_context,rink area,point,linear_full_svm,31629,-0.15028273103317283
+stack_context,rink area,point,money_lightgbm,31629,0.9482140677372369
+stack_context,angle,0–15°,logistic,25687,0.25472007005641367
+stack_context,angle,0–15°,xgboost,25687,-0.060779288229165146
+stack_context,angle,0–15°,random_forest,25687,0.014793630759294275
+stack_context,angle,0–15°,mlp,25687,0.1740021637707634
+stack_context,angle,0–15°,polynomial_explicit_svm,25687,0.039292766417076
+stack_context,angle,0–15°,rbf_svm,25687,-0.1704856956603416
+stack_context,angle,0–15°,linear_full_svm,25687,-0.1537413542372619
+stack_context,angle,0–15°,money_lightgbm,25687,0.926695131302801
+stack_context,angle,15–35°,logistic,38055,0.2511620841917889
+stack_context,angle,15–35°,xgboost,38055,-0.0638426002902653
+stack_context,angle,15–35°,random_forest,38055,-0.005833548099361679
+stack_context,angle,15–35°,mlp,38055,0.1835102075153461
+stack_context,angle,15–35°,polynomial_explicit_svm,38055,0.044379993631095266
+stack_context,angle,15–35°,rbf_svm,38055,-0.178952193449493
+stack_context,angle,15–35°,linear_full_svm,38055,-0.1589502801752085
+stack_context,angle,15–35°,money_lightgbm,38055,0.9450584826191769
+stack_context,angle,35–60°,logistic,33709,0.25696542076225437
+stack_context,angle,35–60°,xgboost,33709,-0.08177160338691367
+stack_context,angle,35–60°,random_forest,33709,0.017838720018674016
+stack_context,angle,35–60°,mlp,33709,0.17343359267026456
+stack_context,angle,35–60°,polynomial_explicit_svm,33709,0.06705108757831278
+stack_context,angle,35–60°,rbf_svm,33709,-0.18464817348249316
+stack_context,angle,35–60°,linear_full_svm,33709,-0.1582339204254576
+stack_context,angle,35–60°,money_lightgbm,33709,0.9355869579192791
+stack_context,angle,60°+,logistic,13603,0.2572592434436771
+stack_context,angle,60°+,xgboost,13603,-0.07657565851851492
+stack_context,angle,60°+,random_forest,13603,0.048626372623835526
+stack_context,angle,60°+,mlp,13603,0.14787021481975982
+stack_context,angle,60°+,polynomial_explicit_svm,13603,0.06429841782996812
+stack_context,angle,60°+,rbf_svm,13603,-0.1828137908545052
+stack_context,angle,60°+,linear_full_svm,13603,-0.1622819516603857
+stack_context,angle,60°+,money_lightgbm,13603,0.9571175528973309
+stack_context,prior event,BLOCK,logistic,14055,0.25424686126892904
+stack_context,prior event,BLOCK,xgboost,14055,-0.07518522467579783
+stack_context,prior event,BLOCK,random_forest,14055,0.015262043760411305
+stack_context,prior event,BLOCK,mlp,14055,0.17793334784713646
+stack_context,prior event,BLOCK,polynomial_explicit_svm,14055,0.05493675196266775
+stack_context,prior event,BLOCK,rbf_svm,14055,-0.17820954337924305
+stack_context,prior event,BLOCK,linear_full_svm,14055,-0.15817664709544058
+stack_context,prior event,BLOCK,money_lightgbm,14055,0.9338668365083705
+stack_context,prior event,CHL,logistic,5,0.27147693454471716
+stack_context,prior event,CHL,xgboost,5,-0.12944025350122856
+stack_context,prior event,CHL,random_forest,5,0.07523293793989883
+stack_context,prior event,CHL,mlp,5,0.11724922184926449
+stack_context,prior event,CHL,polynomial_explicit_svm,5,0.03173505382116978
+stack_context,prior event,CHL,rbf_svm,5,-0.2313811153308035
+stack_context,prior event,CHL,linear_full_svm,5,-0.13014445601608918
+stack_context,prior event,CHL,money_lightgbm,5,0.9998087142162335
+stack_context,prior event,DELPEN,logistic,634,0.25847928763050004
+stack_context,prior event,DELPEN,xgboost,634,-0.05918054840102757
+stack_context,prior event,DELPEN,random_forest,634,0.03653688299470594
+stack_context,prior event,DELPEN,mlp,634,0.1780914734860407
+stack_context,prior event,DELPEN,polynomial_explicit_svm,634,0.049505827351159895
+stack_context,prior event,DELPEN,rbf_svm,634,-0.16639126234809312
+stack_context,prior event,DELPEN,linear_full_svm,634,-0.163327084629783
+stack_context,prior event,DELPEN,money_lightgbm,634,0.8822140599623602
+stack_context,prior event,FAC,logistic,26658,0.2525257852814501
+stack_context,prior event,FAC,xgboost,26658,-0.07017874993612341
+stack_context,prior event,FAC,random_forest,26658,0.016698531451851423
+stack_context,prior event,FAC,mlp,26658,0.18701211873616258
+stack_context,prior event,FAC,polynomial_explicit_svm,26658,0.054457410019347514
+stack_context,prior event,FAC,rbf_svm,26658,-0.17637888587656894
+stack_context,prior event,FAC,linear_full_svm,26658,-0.16158779246099073
+stack_context,prior event,FAC,money_lightgbm,26658,0.9132796029232725
+stack_context,prior event,GIVE,logistic,14739,0.25192162385836514
+stack_context,prior event,GIVE,xgboost,14739,-0.08055590562776548
+stack_context,prior event,GIVE,random_forest,14739,-0.003306469011003752
+stack_context,prior event,GIVE,mlp,14739,0.18381054665508056
+stack_context,prior event,GIVE,polynomial_explicit_svm,14739,0.06129534970031668
+stack_context,prior event,GIVE,rbf_svm,14739,-0.18327073499513286
+stack_context,prior event,GIVE,linear_full_svm,14739,-0.15846904070927434
+stack_context,prior event,GIVE,money_lightgbm,14739,0.9525498433771582
+stack_context,prior event,HIT,logistic,17034,0.2523442140073024
+stack_context,prior event,HIT,xgboost,17034,-0.08308595843971163
+stack_context,prior event,HIT,random_forest,17034,-0.0066691924445518285
+stack_context,prior event,HIT,mlp,17034,0.18254392965020894
+stack_context,prior event,HIT,polynomial_explicit_svm,17034,0.05969844431542406
+stack_context,prior event,HIT,rbf_svm,17034,-0.18403332547512713
+stack_context,prior event,HIT,linear_full_svm,17034,-0.15538212478601607
+stack_context,prior event,HIT,money_lightgbm,17034,0.959843880557549
+stack_context,prior event,MISS,logistic,13638,0.25679025375058706
+stack_context,prior event,MISS,xgboost,13638,-0.062477389684867844
+stack_context,prior event,MISS,random_forest,13638,0.01938366973253331
+stack_context,prior event,MISS,mlp,13638,0.16485751530350726
+stack_context,prior event,MISS,polynomial_explicit_svm,13638,0.04738502797782032
+stack_context,prior event,MISS,rbf_svm,13638,-0.17618395495410064
+stack_context,prior event,MISS,linear_full_svm,13638,-0.15649898869397402
+stack_context,prior event,MISS,money_lightgbm,13638,0.9350991924583522
+stack_context,prior event,PENL,logistic,1,0.28240082310836556
+stack_context,prior event,PENL,xgboost,1,-0.0039089455842269
+stack_context,prior event,PENL,random_forest,1,0.05256470316809382
+stack_context,prior event,PENL,mlp,1,0.2536368324080308
+stack_context,prior event,PENL,polynomial_explicit_svm,1,-0.05648150847163267
+stack_context,prior event,PENL,rbf_svm,1,-0.09128238828162955
+stack_context,prior event,PENL,linear_full_svm,1,-0.1595740096909697
+stack_context,prior event,PENL,money_lightgbm,1,0.6711244243707587
+stack_context,prior event,SHOT,logistic,19728,0.25967962067265815
+stack_context,prior event,SHOT,xgboost,19728,-0.050526175679821345
+stack_context,prior event,SHOT,random_forest,19728,0.03302101398404532
+stack_context,prior event,SHOT,mlp,19728,0.1423105834423177
+stack_context,prior event,SHOT,polynomial_explicit_svm,19728,0.036793933624337284
+stack_context,prior event,SHOT,rbf_svm,19728,-0.17827564984105718
+stack_context,prior event,SHOT,linear_full_svm,19728,-0.15507282051847057
+stack_context,prior event,SHOT,money_lightgbm,19728,0.9528952712726997
+stack_context,prior event,STOP,logistic,2,0.24912072226431703
+stack_context,prior event,STOP,xgboost,2,-0.03399107772693509
+stack_context,prior event,STOP,random_forest,2,0.14935375299549036
+stack_context,prior event,STOP,mlp,2,0.1349789993920418
+stack_context,prior event,STOP,polynomial_explicit_svm,2,0.05476757225511604
+stack_context,prior event,STOP,rbf_svm,2,-0.1490118206675782
+stack_context,prior event,STOP,linear_full_svm,2,-0.15118927370975854
+stack_context,prior event,STOP,money_lightgbm,2,0.785887712138039
+stack_context,prior event,TAKE,logistic,4560,0.25321432089944473
+stack_context,prior event,TAKE,xgboost,4560,-0.08149685089291751
+stack_context,prior event,TAKE,random_forest,4560,-0.0035541661721694875
+stack_context,prior event,TAKE,mlp,4560,0.1833589925943765
+stack_context,prior event,TAKE,polynomial_explicit_svm,4560,0.06253665243946971
+stack_context,prior event,TAKE,rbf_svm,4560,-0.1822064676030856
+stack_context,prior event,TAKE,linear_full_svm,4560,-0.15963363639436542
+stack_context,prior event,TAKE,money_lightgbm,4560,0.9530929889810379
+stack_context,quick follow-up,other shots,logistic,103676,0.2533576813591763
+stack_context,quick follow-up,other shots,xgboost,103676,-0.07492259908372714
+stack_context,quick follow-up,other shots,random_forest,103676,0.008667714199338402
+stack_context,quick follow-up,other shots,mlp,103676,0.18198460656898427
+stack_context,quick follow-up,other shots,polynomial_explicit_svm,103676,0.056319763169357405
+stack_context,quick follow-up,other shots,rbf_svm,103676,-0.1791287587916421
+stack_context,quick follow-up,other shots,linear_full_svm,103676,-0.15875709837766794
+stack_context,quick follow-up,other shots,money_lightgbm,103676,0.9341890641730333
+stack_context,quick follow-up,within 2 seconds of shot or miss,logistic,7378,0.27045289209851364
+stack_context,quick follow-up,within 2 seconds of shot or miss,xgboost,7378,-0.002872053345208388
+stack_context,quick follow-up,within 2 seconds of shot or miss,random_forest,7378,0.07077315572969535
+stack_context,quick follow-up,within 2 seconds of shot or miss,mlp,7378,0.0600962272492847
+stack_context,quick follow-up,within 2 seconds of shot or miss,polynomial_explicit_svm,7378,-0.000804734188280695
+stack_context,quick follow-up,within 2 seconds of shot or miss,rbf_svm,7378,-0.1801382307645109
+stack_context,quick follow-up,within 2 seconds of shot or miss,linear_full_svm,7378,-0.14639939807739
+stack_context,quick follow-up,within 2 seconds of shot or miss,money_lightgbm,7378,1.0128224197896176
+stack_context,shot type × rink area,BACK / behind goal line,logistic,307,0.2562802278042173
+stack_context,shot type × rink area,BACK / behind goal line,xgboost,307,0.012403409401667509
+stack_context,shot type × rink area,BACK / behind goal line,random_forest,307,0.07804578318820479
+stack_context,shot type × rink area,BACK / behind goal line,mlp,307,0.08058787435662393
+stack_context,shot type × rink area,BACK / behind goal line,polynomial_explicit_svm,307,0.04481377389935951
+stack_context,shot type × rink area,BACK / behind goal line,rbf_svm,307,-0.14876877908574362
+stack_context,shot type × rink area,BACK / behind goal line,linear_full_svm,307,-0.22368308788182292
+stack_context,shot type × rink area,BACK / behind goal line,money_lightgbm,307,1.048288334013964
+stack_context,shot type × rink area,BACK / high slot,logistic,520,0.2520235360741399
+stack_context,shot type × rink area,BACK / high slot,xgboost,520,-0.10637762305889459
+stack_context,shot type × rink area,BACK / high slot,random_forest,520,-0.0036974616463936864
+stack_context,shot type × rink area,BACK / high slot,mlp,520,0.2186550453129942
+stack_context,shot type × rink area,BACK / high slot,polynomial_explicit_svm,520,0.09120059514130971
+stack_context,shot type × rink area,BACK / high slot,rbf_svm,520,-0.18040906052244815
+stack_context,shot type × rink area,BACK / high slot,linear_full_svm,520,-0.24840491152376912
+stack_context,shot type × rink area,BACK / high slot,money_lightgbm,520,1.0747744261011332
+stack_context,shot type × rink area,BACK / low slot,logistic,5983,0.2585373094405725
+stack_context,shot type × rink area,BACK / low slot,xgboost,5983,0.016750518772491143
+stack_context,shot type × rink area,BACK / low slot,random_forest,5983,0.044926772859261596
+stack_context,shot type × rink area,BACK / low slot,mlp,5983,0.1303241020195607
+stack_context,shot type × rink area,BACK / low slot,polynomial_explicit_svm,5983,0.006102358326621201
+stack_context,shot type × rink area,BACK / low slot,rbf_svm,5983,-0.16526520412668474
+stack_context,shot type × rink area,BACK / low slot,linear_full_svm,5983,-0.20297365980860768
+stack_context,shot type × rink area,BACK / low slot,money_lightgbm,5983,1.0419703644268596
+stack_context,shot type × rink area,BACK / neutral or defensive zone,logistic,240,0.1428128181741192
+stack_context,shot type × rink area,BACK / neutral or defensive zone,xgboost,240,0.08120728708878638
+stack_context,shot type × rink area,BACK / neutral or defensive zone,random_forest,240,0.0788613412883157
+stack_context,shot type × rink area,BACK / neutral or defensive zone,mlp,240,0.16640472077357849
+stack_context,shot type × rink area,BACK / neutral or defensive zone,polynomial_explicit_svm,240,0.09138252191025943
+stack_context,shot type × rink area,BACK / neutral or defensive zone,rbf_svm,240,-0.2099135856134348
+stack_context,shot type × rink area,BACK / neutral or defensive zone,linear_full_svm,240,-0.32109181927144664
+stack_context,shot type × rink area,BACK / neutral or defensive zone,money_lightgbm,240,1.1031373259459314
+stack_context,shot type × rink area,BACK / outside slot,logistic,699,0.24726823631704256
+stack_context,shot type × rink area,BACK / outside slot,xgboost,699,-0.07428218899008124
+stack_context,shot type × rink area,BACK / outside slot,random_forest,699,0.027208767033537407
+stack_context,shot type × rink area,BACK / outside slot,mlp,699,0.21896950308983634
+stack_context,shot type × rink area,BACK / outside slot,polynomial_explicit_svm,699,0.1196280375656361
+stack_context,shot type × rink area,BACK / outside slot,rbf_svm,699,-0.2037845916844473
+stack_context,shot type × rink area,BACK / outside slot,linear_full_svm,699,-0.23967282247014562
+stack_context,shot type × rink area,BACK / outside slot,money_lightgbm,699,1.003842515924637
+stack_context,shot type × rink area,BACK / point,logistic,251,0.24212550800606386
+stack_context,shot type × rink area,BACK / point,xgboost,251,0.0017484081693664427
+stack_context,shot type × rink area,BACK / point,random_forest,251,-0.042041001474635
+stack_context,shot type × rink area,BACK / point,mlp,251,0.2308464572930041
+stack_context,shot type × rink area,BACK / point,polynomial_explicit_svm,251,0.008992829878081308
+stack_context,shot type × rink area,BACK / point,rbf_svm,251,-0.18674114208220077
+stack_context,shot type × rink area,BACK / point,linear_full_svm,251,-0.2204881519366533
+stack_context,shot type × rink area,BACK / point,money_lightgbm,251,1.0467045623941438
+stack_context,shot type × rink area,DEFL / behind goal line,logistic,5,0.22018798801315292
+stack_context,shot type × rink area,DEFL / behind goal line,xgboost,5,-0.03371113390418453
+stack_context,shot type × rink area,DEFL / behind goal line,random_forest,5,0.15006618429776003
+stack_context,shot type × rink area,DEFL / behind goal line,mlp,5,0.006627921774821938
+stack_context,shot type × rink area,DEFL / behind goal line,polynomial_explicit_svm,5,0.0237844739062967
+stack_context,shot type × rink area,DEFL / behind goal line,rbf_svm,5,-0.20791134130332994
+stack_context,shot type × rink area,DEFL / behind goal line,linear_full_svm,5,-0.1269380653104189
+stack_context,shot type × rink area,DEFL / behind goal line,money_lightgbm,5,0.9640147624440136
+stack_context,shot type × rink area,DEFL / high slot,logistic,116,0.22777452233732615
+stack_context,shot type × rink area,DEFL / high slot,xgboost,116,-0.17320817407229108
+stack_context,shot type × rink area,DEFL / high slot,random_forest,116,0.11010142885697657
+stack_context,shot type × rink area,DEFL / high slot,mlp,116,0.12322171687250173
+stack_context,shot type × rink area,DEFL / high slot,polynomial_explicit_svm,116,0.061382446081095214
+stack_context,shot type × rink area,DEFL / high slot,rbf_svm,116,-0.25056291081992554
+stack_context,shot type × rink area,DEFL / high slot,linear_full_svm,116,-0.15834680759659767
+stack_context,shot type × rink area,DEFL / high slot,money_lightgbm,116,1.0132623162011851
+stack_context,shot type × rink area,DEFL / low slot,logistic,1550,0.2401258355838624
+stack_context,shot type × rink area,DEFL / low slot,xgboost,1550,-0.05772698700991584
+stack_context,shot type × rink area,DEFL / low slot,random_forest,1550,0.16876503101198537
+stack_context,shot type × rink area,DEFL / low slot,mlp,1550,0.03316232959900732
+stack_context,shot type × rink area,DEFL / low slot,polynomial_explicit_svm,1550,-0.0197301825070536
+stack_context,shot type × rink area,DEFL / low slot,rbf_svm,1550,-0.2441937199300479
+stack_context,shot type × rink area,DEFL / low slot,linear_full_svm,1550,-0.11389497937915885
+stack_context,shot type × rink area,DEFL / low slot,money_lightgbm,1550,0.9754097681115982
+stack_context,shot type × rink area,DEFL / neutral or defensive zone,logistic,50,0.11987052733167994
+stack_context,shot type × rink area,DEFL / neutral or defensive zone,xgboost,50,0.0131930252029792
+stack_context,shot type × rink area,DEFL / neutral or defensive zone,random_forest,50,0.17206340034487866
+stack_context,shot type × rink area,DEFL / neutral or defensive zone,mlp,50,0.07193930912764046
+stack_context,shot type × rink area,DEFL / neutral or defensive zone,polynomial_explicit_svm,50,0.0656237636055728
+stack_context,shot type × rink area,DEFL / neutral or defensive zone,rbf_svm,50,-0.2832580213003312
+stack_context,shot type × rink area,DEFL / neutral or defensive zone,linear_full_svm,50,-0.22690866132557175
+stack_context,shot type × rink area,DEFL / neutral or defensive zone,money_lightgbm,50,1.057524984205141
+stack_context,shot type × rink area,DEFL / outside slot,logistic,32,0.2278189792956966
+stack_context,shot type × rink area,DEFL / outside slot,xgboost,32,-0.12888359416146256
+stack_context,shot type × rink area,DEFL / outside slot,random_forest,32,0.11560277484502321
+stack_context,shot type × rink area,DEFL / outside slot,mlp,32,0.11997962418850616
+stack_context,shot type × rink area,DEFL / outside slot,polynomial_explicit_svm,32,0.09713889080974772
+stack_context,shot type × rink area,DEFL / outside slot,rbf_svm,32,-0.2756518085980462
+stack_context,shot type × rink area,DEFL / outside slot,linear_full_svm,32,-0.14228644374098298
+stack_context,shot type × rink area,DEFL / outside slot,money_lightgbm,32,0.9353495462228535
+stack_context,shot type × rink area,DEFL / point,logistic,57,0.2195150866843057
+stack_context,shot type × rink area,DEFL / point,xgboost,57,-0.06568076882786587
+stack_context,shot type × rink area,DEFL / point,random_forest,57,0.06532788193980325
+stack_context,shot type × rink area,DEFL / point,mlp,57,0.13025050614910966
+stack_context,shot type × rink area,DEFL / point,polynomial_explicit_svm,57,-0.020931283808648102
+stack_context,shot type × rink area,DEFL / point,rbf_svm,57,-0.25776526747993267
+stack_context,shot type × rink area,DEFL / point,linear_full_svm,57,-0.12514769670260756
+stack_context,shot type × rink area,DEFL / point,money_lightgbm,57,0.9896660119353305
+stack_context,shot type × rink area,SLAP / behind goal line,logistic,24,0.26526207186239736
+stack_context,shot type × rink area,SLAP / behind goal line,xgboost,24,-0.016774972799899004
+stack_context,shot type × rink area,SLAP / behind goal line,random_forest,24,0.010216129079192799
+stack_context,shot type × rink area,SLAP / behind goal line,mlp,24,0.17569800100242317
+stack_context,shot type × rink area,SLAP / behind goal line,polynomial_explicit_svm,24,0.030213966015500446
+stack_context,shot type × rink area,SLAP / behind goal line,rbf_svm,24,-0.08939073096317891
+stack_context,shot type × rink area,SLAP / behind goal line,linear_full_svm,24,-0.18398172163571055
+stack_context,shot type × rink area,SLAP / behind goal line,money_lightgbm,24,0.8603458899950286
+stack_context,shot type × rink area,SLAP / high slot,logistic,1432,0.30095755256394896
+stack_context,shot type × rink area,SLAP / high slot,xgboost,1432,-0.08177684327992735
+stack_context,shot type × rink area,SLAP / high slot,random_forest,1432,-0.0780767464800568
+stack_context,shot type × rink area,SLAP / high slot,mlp,1432,0.2351213214808828
+stack_context,shot type × rink area,SLAP / high slot,polynomial_explicit_svm,1432,0.07216761763429368
+stack_context,shot type × rink area,SLAP / high slot,rbf_svm,1432,-0.120187945480529
+stack_context,shot type × rink area,SLAP / high slot,linear_full_svm,1432,-0.15748609966247384
+stack_context,shot type × rink area,SLAP / high slot,money_lightgbm,1432,0.7898897384966489
+stack_context,shot type × rink area,SLAP / low slot,logistic,666,0.2841851242410993
+stack_context,shot type × rink area,SLAP / low slot,xgboost,666,-0.05577322360714277
+stack_context,shot type × rink area,SLAP / low slot,random_forest,666,0.04075560942785322
+stack_context,shot type × rink area,SLAP / low slot,mlp,666,0.1910731289443878
+stack_context,shot type × rink area,SLAP / low slot,polynomial_explicit_svm,666,-0.02754647238537392
+stack_context,shot type × rink area,SLAP / low slot,rbf_svm,666,-0.09431304141226356
+stack_context,shot type × rink area,SLAP / low slot,linear_full_svm,666,-0.14405678401616748
+stack_context,shot type × rink area,SLAP / low slot,money_lightgbm,666,0.8259970177239947
+stack_context,shot type × rink area,SLAP / neutral or defensive zone,logistic,125,0.17188180476210924
+stack_context,shot type × rink area,SLAP / neutral or defensive zone,xgboost,125,0.04981018131655999
+stack_context,shot type × rink area,SLAP / neutral or defensive zone,random_forest,125,0.056949023208470485
+stack_context,shot type × rink area,SLAP / neutral or defensive zone,mlp,125,0.19631909642070053
+stack_context,shot type × rink area,SLAP / neutral or defensive zone,polynomial_explicit_svm,125,0.0480021698771785
+stack_context,shot type × rink area,SLAP / neutral or defensive zone,rbf_svm,125,-0.15207544124016847
+stack_context,shot type × rink area,SLAP / neutral or defensive zone,linear_full_svm,125,-0.24886727014901888
+stack_context,shot type × rink area,SLAP / neutral or defensive zone,money_lightgbm,125,0.9051098645213574
+stack_context,shot type × rink area,SLAP / outside slot,logistic,2775,0.2807206764350479
+stack_context,shot type × rink area,SLAP / outside slot,xgboost,2775,-0.06703002355991375
+stack_context,shot type × rink area,SLAP / outside slot,random_forest,2775,0.012201916466740017
+stack_context,shot type × rink area,SLAP / outside slot,mlp,2775,0.23545798699544435
+stack_context,shot type × rink area,SLAP / outside slot,polynomial_explicit_svm,2775,0.07856385162227494
+stack_context,shot type × rink area,SLAP / outside slot,rbf_svm,2775,-0.14001745945954774
+stack_context,shot type × rink area,SLAP / outside slot,linear_full_svm,2775,-0.16483234902923943
+stack_context,shot type × rink area,SLAP / outside slot,money_lightgbm,2775,0.7407630733827826
+stack_context,shot type × rink area,SLAP / point,logistic,8159,0.27028565011247574
+stack_context,shot type × rink area,SLAP / point,xgboost,8159,-0.032575433230400075
+stack_context,shot type × rink area,SLAP / point,random_forest,8159,-0.05033433579675573
+stack_context,shot type × rink area,SLAP / point,mlp,8159,0.2523913916135493
+stack_context,shot type × rink area,SLAP / point,polynomial_explicit_svm,8159,-0.04259629708689976
+stack_context,shot type × rink area,SLAP / point,rbf_svm,8159,-0.1263484342593897
+stack_context,shot type × rink area,SLAP / point,linear_full_svm,8159,-0.14565705724134176
+stack_context,shot type × rink area,SLAP / point,money_lightgbm,8159,0.8505215777703398
+stack_context,shot type × rink area,SNAP / behind goal line,logistic,255,0.27058486735409215
+stack_context,shot type × rink area,SNAP / behind goal line,xgboost,255,-0.05048422599549887
+stack_context,shot type × rink area,SNAP / behind goal line,random_forest,255,0.0021488725537438798
+stack_context,shot type × rink area,SNAP / behind goal line,mlp,255,0.04995428284081239
+stack_context,shot type × rink area,SNAP / behind goal line,polynomial_explicit_svm,255,0.05534067217612972
+stack_context,shot type × rink area,SNAP / behind goal line,rbf_svm,255,-0.15474923943256688
+stack_context,shot type × rink area,SNAP / behind goal line,linear_full_svm,255,-0.14423678160327377
+stack_context,shot type × rink area,SNAP / behind goal line,money_lightgbm,255,1.0429959471776875
+stack_context,shot type × rink area,SNAP / high slot,logistic,5867,0.2844704214919536
+stack_context,shot type × rink area,SNAP / high slot,xgboost,5867,-0.12055711753153797
+stack_context,shot type × rink area,SNAP / high slot,random_forest,5867,-0.09844113724630191
+stack_context,shot type × rink area,SNAP / high slot,mlp,5867,0.15927003680565324
+stack_context,shot type × rink area,SNAP / high slot,polynomial_explicit_svm,5867,0.11013837198104207
+stack_context,shot type × rink area,SNAP / high slot,rbf_svm,5867,-0.19492480374861235
+stack_context,shot type × rink area,SNAP / high slot,linear_full_svm,5867,-0.15282885975478538
+stack_context,shot type × rink area,SNAP / high slot,money_lightgbm,5867,1.0138726144149524
+stack_context,shot type × rink area,SNAP / low slot,logistic,7655,0.27303318999723375
+stack_context,shot type × rink area,SNAP / low slot,xgboost,7655,-0.04020418096259876
+stack_context,shot type × rink area,SNAP / low slot,random_forest,7655,-0.009889998577694943
+stack_context,shot type × rink area,SNAP / low slot,mlp,7655,0.09208050732925332
+stack_context,shot type × rink area,SNAP / low slot,polynomial_explicit_svm,7655,0.010282028494906122
+stack_context,shot type × rink area,SNAP / low slot,rbf_svm,7655,-0.1685122685516223
+stack_context,shot type × rink area,SNAP / low slot,linear_full_svm,7655,-0.1237272705178059
+stack_context,shot type × rink area,SNAP / low slot,money_lightgbm,7655,1.0180313034185695
+stack_context,shot type × rink area,SNAP / neutral or defensive zone,logistic,327,0.16081841200986566
+stack_context,shot type × rink area,SNAP / neutral or defensive zone,xgboost,327,0.033684730020943326
+stack_context,shot type × rink area,SNAP / neutral or defensive zone,random_forest,327,0.029524248882048264
+stack_context,shot type × rink area,SNAP / neutral or defensive zone,mlp,327,0.1169032273163018
+stack_context,shot type × rink area,SNAP / neutral or defensive zone,polynomial_explicit_svm,327,0.09305644355219059
+stack_context,shot type × rink area,SNAP / neutral or defensive zone,rbf_svm,327,-0.22425283340059135
+stack_context,shot type × rink area,SNAP / neutral or defensive zone,linear_full_svm,327,-0.24151847163304963
+stack_context,shot type × rink area,SNAP / neutral or defensive zone,money_lightgbm,327,1.0873103811207232
+stack_context,shot type × rink area,SNAP / outside slot,logistic,5514,0.2696593410580289
+stack_context,shot type × rink area,SNAP / outside slot,xgboost,5514,-0.10404573226640512
+stack_context,shot type × rink area,SNAP / outside slot,random_forest,5514,-0.038591309872847354
+stack_context,shot type × rink area,SNAP / outside slot,mlp,5514,0.15774959049088857
+stack_context,shot type × rink area,SNAP / outside slot,polynomial_explicit_svm,5514,0.12404244092178171
+stack_context,shot type × rink area,SNAP / outside slot,rbf_svm,5514,-0.21802542846167045
+stack_context,shot type × rink area,SNAP / outside slot,linear_full_svm,5514,-0.15085587917129867
+stack_context,shot type × rink area,SNAP / outside slot,money_lightgbm,5514,0.9733691892145498
+stack_context,shot type × rink area,SNAP / point,logistic,7986,0.2637702057461112
+stack_context,shot type × rink area,SNAP / point,xgboost,7986,-0.05192770598800405
+stack_context,shot type × rink area,SNAP / point,random_forest,7986,-0.0852882564247307
+stack_context,shot type × rink area,SNAP / point,mlp,7986,0.17258985959782513
+stack_context,shot type × rink area,SNAP / point,polynomial_explicit_svm,7986,0.005208836256090246
+stack_context,shot type × rink area,SNAP / point,rbf_svm,7986,-0.19810896414816787
+stack_context,shot type × rink area,SNAP / point,linear_full_svm,7986,-0.1337836486771456
+stack_context,shot type × rink area,SNAP / point,money_lightgbm,7986,1.0293958780459647
+stack_context,shot type × rink area,TIP / behind goal line,logistic,10,0.24293780697306788
+stack_context,shot type × rink area,TIP / behind goal line,xgboost,10,-0.03325369343846546
+stack_context,shot type × rink area,TIP / behind goal line,random_forest,10,0.18484553746799284
+stack_context,shot type × rink area,TIP / behind goal line,mlp,10,0.08413188551748126
+stack_context,shot type × rink area,TIP / behind goal line,polynomial_explicit_svm,10,0.12797361838937338
+stack_context,shot type × rink area,TIP / behind goal line,rbf_svm,10,-0.10583378668195562
+stack_context,shot type × rink area,TIP / behind goal line,linear_full_svm,10,-0.1622937148091478
+stack_context,shot type × rink area,TIP / behind goal line,money_lightgbm,10,0.736680682208228
+stack_context,shot type × rink area,TIP / high slot,logistic,1452,0.24484105125217312
+stack_context,shot type × rink area,TIP / high slot,xgboost,1452,-0.17759863287457126
+stack_context,shot type × rink area,TIP / high slot,random_forest,1452,0.11831789748326461
+stack_context,shot type × rink area,TIP / high slot,mlp,1452,0.20399471633065552
+stack_context,shot type × rink area,TIP / high slot,polynomial_explicit_svm,1452,0.16401749294478282
+stack_context,shot type × rink area,TIP / high slot,rbf_svm,1452,-0.15142487922475997
+stack_context,shot type × rink area,TIP / high slot,linear_full_svm,1452,-0.1868271285956391
+stack_context,shot type × rink area,TIP / high slot,money_lightgbm,1452,0.8250192924122708
+stack_context,shot type × rink area,TIP / low slot,logistic,8614,0.25201691635621265
+stack_context,shot type × rink area,TIP / low slot,xgboost,8614,-0.048120522066922945
+stack_context,shot type × rink area,TIP / low slot,random_forest,8614,0.13423937585054144
+stack_context,shot type × rink area,TIP / low slot,mlp,8614,0.12726182107805953
+stack_context,shot type × rink area,TIP / low slot,polynomial_explicit_svm,8614,0.09200876992363599
+stack_context,shot type × rink area,TIP / low slot,rbf_svm,8614,-0.13649903577511852
+stack_context,shot type × rink area,TIP / low slot,linear_full_svm,8614,-0.1350376969485775
+stack_context,shot type × rink area,TIP / low slot,money_lightgbm,8614,0.7779076497222671
+stack_context,shot type × rink area,TIP / neutral or defensive zone,logistic,326,0.14044354076630663
+stack_context,shot type × rink area,TIP / neutral or defensive zone,xgboost,326,0.012954304082554097
+stack_context,shot type × rink area,TIP / neutral or defensive zone,random_forest,326,0.1610256390172257
+stack_context,shot type × rink area,TIP / neutral or defensive zone,mlp,326,0.150395761435906
+stack_context,shot type × rink area,TIP / neutral or defensive zone,polynomial_explicit_svm,326,0.1728140136130659
+stack_context,shot type × rink area,TIP / neutral or defensive zone,rbf_svm,326,-0.18593697301676732
+stack_context,shot type × rink area,TIP / neutral or defensive zone,linear_full_svm,326,-0.24960404470777284
+stack_context,shot type × rink area,TIP / neutral or defensive zone,money_lightgbm,326,0.8725149963278966
+stack_context,shot type × rink area,TIP / outside slot,logistic,74,0.25169837288194075
+stack_context,shot type × rink area,TIP / outside slot,xgboost,74,-0.12220193093312415
+stack_context,shot type × rink area,TIP / outside slot,random_forest,74,0.09948489795655677
+stack_context,shot type × rink area,TIP / outside slot,mlp,74,0.1974043044651346
+stack_context,shot type × rink area,TIP / outside slot,polynomial_explicit_svm,74,0.2080417693913286
+stack_context,shot type × rink area,TIP / outside slot,rbf_svm,74,-0.17751097395457024
+stack_context,shot type × rink area,TIP / outside slot,linear_full_svm,74,-0.16286179691020244
+stack_context,shot type × rink area,TIP / outside slot,money_lightgbm,74,0.7347170946934167
+stack_context,shot type × rink area,TIP / point,logistic,154,0.23404285793004473
+stack_context,shot type × rink area,TIP / point,xgboost,154,-0.05756766241956845
+stack_context,shot type × rink area,TIP / point,random_forest,154,0.06408502408495143
+stack_context,shot type × rink area,TIP / point,mlp,154,0.20991318432817455
+stack_context,shot type × rink area,TIP / point,polynomial_explicit_svm,154,0.08780889790833916
+stack_context,shot type × rink area,TIP / point,rbf_svm,154,-0.16360846085281144
+stack_context,shot type × rink area,TIP / point,linear_full_svm,154,-0.15540998103724246
+stack_context,shot type × rink area,TIP / point,money_lightgbm,154,0.7995923072728092
+stack_context,shot type × rink area,UNKNOWN / behind goal line,logistic,32,0.2874423712560971
+stack_context,shot type × rink area,UNKNOWN / behind goal line,xgboost,32,-0.034446366665301875
+stack_context,shot type × rink area,UNKNOWN / behind goal line,random_forest,32,0.17444414133786604
+stack_context,shot type × rink area,UNKNOWN / behind goal line,mlp,32,-0.014213251392797527
+stack_context,shot type × rink area,UNKNOWN / behind goal line,polynomial_explicit_svm,32,0.09686315676495044
+stack_context,shot type × rink area,UNKNOWN / behind goal line,rbf_svm,32,-0.17823618495154525
+stack_context,shot type × rink area,UNKNOWN / behind goal line,linear_full_svm,32,-0.13667479096387458
+stack_context,shot type × rink area,UNKNOWN / behind goal line,money_lightgbm,32,0.9799817792136691
+stack_context,shot type × rink area,UNKNOWN / high slot,logistic,43,0.2758952723427621
+stack_context,shot type × rink area,UNKNOWN / high slot,xgboost,43,-0.1164919075707528
+stack_context,shot type × rink area,UNKNOWN / high slot,random_forest,43,0.0806303950473805
+stack_context,shot type × rink area,UNKNOWN / high slot,mlp,43,0.11866482821693661
+stack_context,shot type × rink area,UNKNOWN / high slot,polynomial_explicit_svm,43,0.13615041032419464
+stack_context,shot type × rink area,UNKNOWN / high slot,rbf_svm,43,-0.1924839577997847
+stack_context,shot type × rink area,UNKNOWN / high slot,linear_full_svm,43,-0.15859555674396264
+stack_context,shot type × rink area,UNKNOWN / high slot,money_lightgbm,43,0.9814725685410113
+stack_context,shot type × rink area,UNKNOWN / low slot,logistic,965,0.28782474726841284
+stack_context,shot type × rink area,UNKNOWN / low slot,xgboost,965,-0.004042782690187619
+stack_context,shot type × rink area,UNKNOWN / low slot,random_forest,965,0.1333293929063461
+stack_context,shot type × rink area,UNKNOWN / low slot,mlp,965,0.02722304963189506
+stack_context,shot type × rink area,UNKNOWN / low slot,polynomial_explicit_svm,965,0.0537149714052769
+stack_context,shot type × rink area,UNKNOWN / low slot,rbf_svm,965,-0.18743583705752254
+stack_context,shot type × rink area,UNKNOWN / low slot,linear_full_svm,965,-0.11352191643964124
+stack_context,shot type × rink area,UNKNOWN / low slot,money_lightgbm,965,0.9610630700405075
+stack_context,shot type × rink area,UNKNOWN / neutral or defensive zone,logistic,38,0.16392213058292682
+stack_context,shot type × rink area,UNKNOWN / neutral or defensive zone,xgboost,38,0.08564074075378274
+stack_context,shot type × rink area,UNKNOWN / neutral or defensive zone,random_forest,38,0.19922874203181193
+stack_context,shot type × rink area,UNKNOWN / neutral or defensive zone,mlp,38,0.07760396665277929
+stack_context,shot type × rink area,UNKNOWN / neutral or defensive zone,polynomial_explicit_svm,38,0.13956922860982193
+stack_context,shot type × rink area,UNKNOWN / neutral or defensive zone,rbf_svm,38,-0.21505971380149022
+stack_context,shot type × rink area,UNKNOWN / neutral or defensive zone,linear_full_svm,38,-0.24488846224852412
+stack_context,shot type × rink area,UNKNOWN / neutral or defensive zone,money_lightgbm,38,0.9418677561424347
+stack_context,shot type × rink area,UNKNOWN / outside slot,logistic,45,0.2725516564859306
+stack_context,shot type × rink area,UNKNOWN / outside slot,xgboost,45,-0.07685689282214811
+stack_context,shot type × rink area,UNKNOWN / outside slot,random_forest,45,0.13236528877363204
+stack_context,shot type × rink area,UNKNOWN / outside slot,mlp,45,0.12666448828157878
+stack_context,shot type × rink area,UNKNOWN / outside slot,polynomial_explicit_svm,45,0.17054993916814323
+stack_context,shot type × rink area,UNKNOWN / outside slot,rbf_svm,45,-0.2107201314735389
+stack_context,shot type × rink area,UNKNOWN / outside slot,linear_full_svm,45,-0.15443254796177364
+stack_context,shot type × rink area,UNKNOWN / outside slot,money_lightgbm,45,0.8514088387096596
+stack_context,shot type × rink area,UNKNOWN / point,logistic,40,0.2659457619528659
+stack_context,shot type × rink area,UNKNOWN / point,xgboost,40,-0.026780166619915224
+stack_context,shot type × rink area,UNKNOWN / point,random_forest,40,0.040728476552416626
+stack_context,shot type × rink area,UNKNOWN / point,mlp,40,0.1476651519594408
+stack_context,shot type × rink area,UNKNOWN / point,polynomial_explicit_svm,40,0.05708729678596567
+stack_context,shot type × rink area,UNKNOWN / point,rbf_svm,40,-0.19552455368286845
+stack_context,shot type × rink area,UNKNOWN / point,linear_full_svm,40,-0.13000576144613096
+stack_context,shot type × rink area,UNKNOWN / point,money_lightgbm,40,0.9459805515115363
+stack_context,shot type × rink area,WRAP / behind goal line,logistic,150,0.2945884195856873
+stack_context,shot type × rink area,WRAP / behind goal line,xgboost,150,-0.1045579210492729
+stack_context,shot type × rink area,WRAP / behind goal line,random_forest,150,0.10490307888055099
+stack_context,shot type × rink area,WRAP / behind goal line,mlp,150,0.0631161599645397
+stack_context,shot type × rink area,WRAP / behind goal line,polynomial_explicit_svm,150,0.11203751213362774
+stack_context,shot type × rink area,WRAP / behind goal line,rbf_svm,150,-0.14388267116449963
+stack_context,shot type × rink area,WRAP / behind goal line,linear_full_svm,150,-0.1466443141193209
+stack_context,shot type × rink area,WRAP / behind goal line,money_lightgbm,150,0.9420061832233847
+stack_context,shot type × rink area,WRAP / low slot,logistic,579,0.3027236990143388
+stack_context,shot type × rink area,WRAP / low slot,xgboost,579,-0.1112608616139937
+stack_context,shot type × rink area,WRAP / low slot,random_forest,579,0.08390839465052953
+stack_context,shot type × rink area,WRAP / low slot,mlp,579,0.10837835603104254
+stack_context,shot type × rink area,WRAP / low slot,polynomial_explicit_svm,579,0.0744079809350873
+stack_context,shot type × rink area,WRAP / low slot,rbf_svm,579,-0.1672198283711775
+stack_context,shot type × rink area,WRAP / low slot,linear_full_svm,579,-0.12709860944002419
+stack_context,shot type × rink area,WRAP / low slot,money_lightgbm,579,0.9390810124602618
+stack_context,shot type × rink area,WRAP / neutral or defensive zone,logistic,2,0.1708653963841971
+stack_context,shot type × rink area,WRAP / neutral or defensive zone,xgboost,2,0.010516563066423873
+stack_context,shot type × rink area,WRAP / neutral or defensive zone,random_forest,2,0.04565142119114881
+stack_context,shot type × rink area,WRAP / neutral or defensive zone,mlp,2,0.14059801557254425
+stack_context,shot type × rink area,WRAP / neutral or defensive zone,polynomial_explicit_svm,2,0.1511087808399747
+stack_context,shot type × rink area,WRAP / neutral or defensive zone,rbf_svm,2,-0.18224248128743192
+stack_context,shot type × rink area,WRAP / neutral or defensive zone,linear_full_svm,2,-0.22972493038846148
+stack_context,shot type × rink area,WRAP / neutral or defensive zone,money_lightgbm,2,1.0078742452539586
+stack_context,shot type × rink area,WRIST / behind goal line,logistic,839,0.24172041874988098
+stack_context,shot type × rink area,WRIST / behind goal line,xgboost,839,-0.06969170636438152
+stack_context,shot type × rink area,WRIST / behind goal line,random_forest,839,0.07898281379555835
+stack_context,shot type × rink area,WRIST / behind goal line,mlp,839,0.10538453710427506
+stack_context,shot type × rink area,WRIST / behind goal line,polynomial_explicit_svm,839,0.06700097387092831
+stack_context,shot type × rink area,WRIST / behind goal line,rbf_svm,839,-0.15382117162573108
+stack_context,shot type × rink area,WRIST / behind goal line,linear_full_svm,839,-0.17054556678478322
+stack_context,shot type × rink area,WRIST / behind goal line,money_lightgbm,839,0.967828012622776
+stack_context,shot type × rink area,WRIST / high slot,logistic,7513,0.25769382572011323
+stack_context,shot type × rink area,WRIST / high slot,xgboost,7513,-0.14266736965466223
+stack_context,shot type × rink area,WRIST / high slot,random_forest,7513,-0.02804913787498484
+stack_context,shot type × rink area,WRIST / high slot,mlp,7513,0.21446086668341155
+stack_context,shot type × rink area,WRIST / high slot,polynomial_explicit_svm,7513,0.12399699827926251
+stack_context,shot type × rink area,WRIST / high slot,rbf_svm,7513,-0.1935348557941193
+stack_context,shot type × rink area,WRIST / high slot,linear_full_svm,7513,-0.1769678892450077
+stack_context,shot type × rink area,WRIST / high slot,money_lightgbm,7513,0.9402795963701068
+stack_context,shot type × rink area,WRIST / low slot,logistic,14060,0.247932824156448
+stack_context,shot type × rink area,WRIST / low slot,xgboost,14060,-0.062421592106145445
+stack_context,shot type × rink area,WRIST / low slot,random_forest,14060,0.07227970255889779
+stack_context,shot type × rink area,WRIST / low slot,mlp,14060,0.14150265927615938
+stack_context,shot type × rink area,WRIST / low slot,polynomial_explicit_svm,14060,0.021144852287180767
+stack_context,shot type × rink area,WRIST / low slot,rbf_svm,14060,-0.1717472777276267
+stack_context,shot type × rink area,WRIST / low slot,linear_full_svm,14060,-0.14929720384423678
+stack_context,shot type × rink area,WRIST / low slot,money_lightgbm,14060,0.9472023242908293
+stack_context,shot type × rink area,WRIST / neutral or defensive zone,logistic,1326,0.13376924917218472
+stack_context,shot type × rink area,WRIST / neutral or defensive zone,xgboost,1326,0.006739129956281867
+stack_context,shot type × rink area,WRIST / neutral or defensive zone,random_forest,1326,0.10004335528924414
+stack_context,shot type × rink area,WRIST / neutral or defensive zone,mlp,1326,0.1714787593539645
+stack_context,shot type × rink area,WRIST / neutral or defensive zone,polynomial_explicit_svm,1326,0.10558559145566807
+stack_context,shot type × rink area,WRIST / neutral or defensive zone,rbf_svm,1326,-0.22335905667016911
+stack_context,shot type × rink area,WRIST / neutral or defensive zone,linear_full_svm,1326,-0.2646627379558949
+stack_context,shot type × rink area,WRIST / neutral or defensive zone,money_lightgbm,1326,1.0217404196869104
+stack_context,shot type × rink area,WRIST / outside slot,logistic,9215,0.23993619174624242
+stack_context,shot type × rink area,WRIST / outside slot,xgboost,9215,-0.12778703077082654
+stack_context,shot type × rink area,WRIST / outside slot,random_forest,9215,0.03333161682536135
+stack_context,shot type × rink area,WRIST / outside slot,mlp,9215,0.2134875369229924
+stack_context,shot type × rink area,WRIST / outside slot,polynomial_explicit_svm,9215,0.13581778142619425
+stack_context,shot type × rink area,WRIST / outside slot,rbf_svm,9215,-0.21745510808349075
+stack_context,shot type × rink area,WRIST / outside slot,linear_full_svm,9215,-0.17654279009253115
+stack_context,shot type × rink area,WRIST / outside slot,money_lightgbm,9215,0.9093357459387256
+stack_context,shot type × rink area,WRIST / point,logistic,14982,0.2346807190182595
+stack_context,shot type × rink area,WRIST / point,xgboost,14982,-0.07533789189710277
+stack_context,shot type × rink area,WRIST / point,random_forest,14982,-0.008414411012470799
+stack_context,shot type × rink area,WRIST / point,mlp,14982,0.2286932521065612
+stack_context,shot type × rink area,WRIST / point,polynomial_explicit_svm,14982,0.017244697537336703
+stack_context,shot type × rink area,WRIST / point,rbf_svm,14982,-0.19672611043957774
+stack_context,shot type × rink area,WRIST / point,linear_full_svm,14982,-0.1605173567677681
+stack_context,shot type × rink area,WRIST / point,money_lightgbm,14982,0.9578688738577006
+stack_context,shot type × manpower,BACK / advantage,logistic,906,0.2578665414957349
+stack_context,shot type × manpower,BACK / advantage,xgboost,906,0.0613859527063904
+stack_context,shot type × manpower,BACK / advantage,random_forest,906,0.1890005726745193
+stack_context,shot type × manpower,BACK / advantage,mlp,906,0.12393388814789982
+stack_context,shot type × manpower,BACK / advantage,polynomial_explicit_svm,906,-0.0001597559998960576
+stack_context,shot type × manpower,BACK / advantage,rbf_svm,906,-0.14542356142156423
+stack_context,shot type × manpower,BACK / advantage,linear_full_svm,906,-0.23940767245341638
+stack_context,shot type × manpower,BACK / advantage,money_lightgbm,906,0.8507056554870693
+stack_context,shot type × manpower,BACK / disadvantage,logistic,298,0.22412166877667283
+stack_context,shot type × manpower,BACK / disadvantage,xgboost,298,0.040662650208161295
+stack_context,shot type × manpower,BACK / disadvantage,random_forest,298,0.009509840759334821
+stack_context,shot type × manpower,BACK / disadvantage,mlp,298,0.2159445752701337
+stack_context,shot type × manpower,BACK / disadvantage,polynomial_explicit_svm,298,0.051365474409031685
+stack_context,shot type × manpower,BACK / disadvantage,rbf_svm,298,-0.18227153967252738
+stack_context,shot type × manpower,BACK / disadvantage,linear_full_svm,298,-0.2684919765013111
+stack_context,shot type × manpower,BACK / disadvantage,money_lightgbm,298,1.0532962272046906
+stack_context,shot type × manpower,BACK / even,logistic,6796,0.25368344956499883
+stack_context,shot type × manpower,BACK / even,xgboost,6796,-0.007507056673744495
+stack_context,shot type × manpower,BACK / even,random_forest,6796,0.021212355018499853
+stack_context,shot type × manpower,BACK / even,mlp,6796,0.14603794786738872
+stack_context,shot type × manpower,BACK / even,polynomial_explicit_svm,6796,0.02800756022763593
+stack_context,shot type × manpower,BACK / even,rbf_svm,6796,-0.17391001975689913
+stack_context,shot type × manpower,BACK / even,linear_full_svm,6796,-0.20824817157661452
+stack_context,shot type × manpower,BACK / even,money_lightgbm,6796,1.068180699370478
+stack_context,shot type × manpower,DEFL / advantage,logistic,353,0.2400325032331328
+stack_context,shot type × manpower,DEFL / advantage,xgboost,353,-0.026189981816076794
+stack_context,shot type × manpower,DEFL / advantage,random_forest,353,0.3024649995094238
+stack_context,shot type × manpower,DEFL / advantage,mlp,353,0.03646363730425294
+stack_context,shot type × manpower,DEFL / advantage,polynomial_explicit_svm,353,-0.023917117677619695
+stack_context,shot type × manpower,DEFL / advantage,rbf_svm,353,-0.22714295959953495
+stack_context,shot type × manpower,DEFL / advantage,linear_full_svm,353,-0.14976533727192523
+stack_context,shot type × manpower,DEFL / advantage,money_lightgbm,353,0.7977792149790262
+stack_context,shot type × manpower,DEFL / disadvantage,logistic,17,0.20150727840509872
+stack_context,shot type × manpower,DEFL / disadvantage,xgboost,17,-0.007719126533614764
+stack_context,shot type × manpower,DEFL / disadvantage,random_forest,17,0.1231215370409073
+stack_context,shot type × manpower,DEFL / disadvantage,mlp,17,0.0923253537678354
+stack_context,shot type × manpower,DEFL / disadvantage,polynomial_explicit_svm,17,0.0068448830470164215
+stack_context,shot type × manpower,DEFL / disadvantage,rbf_svm,17,-0.25543697104374885
+stack_context,shot type × manpower,DEFL / disadvantage,linear_full_svm,17,-0.17273205932464405
+stack_context,shot type × manpower,DEFL / disadvantage,money_lightgbm,17,1.0276064733949009
+stack_context,shot type × manpower,DEFL / even,logistic,1440,0.23427557358128578
+stack_context,shot type × manpower,DEFL / even,xgboost,1440,-0.07470116150787214
+stack_context,shot type × manpower,DEFL / even,random_forest,1440,0.1265769665720881
+stack_context,shot type × manpower,DEFL / even,mlp,1440,0.045936018710419885
+stack_context,shot type × manpower,DEFL / even,polynomial_explicit_svm,1440,-0.0068191442593725365
+stack_context,shot type × manpower,DEFL / even,rbf_svm,1440,-0.2512205598564812
+stack_context,shot type × manpower,DEFL / even,linear_full_svm,1440,-0.1130337131652665
+stack_context,shot type × manpower,DEFL / even,money_lightgbm,1440,1.023872685763144
+stack_context,shot type × manpower,SLAP / advantage,logistic,3546,0.2851512876157529
+stack_context,shot type × manpower,SLAP / advantage,xgboost,3546,-0.019196711786350126
+stack_context,shot type × manpower,SLAP / advantage,random_forest,3546,0.0654082459377744
+stack_context,shot type × manpower,SLAP / advantage,mlp,3546,0.2413595247589741
+stack_context,shot type × manpower,SLAP / advantage,polynomial_explicit_svm,3546,0.009822194310425662
+stack_context,shot type × manpower,SLAP / advantage,rbf_svm,3546,-0.10322037443095886
+stack_context,shot type × manpower,SLAP / advantage,linear_full_svm,3546,-0.17219349945079818
+stack_context,shot type × manpower,SLAP / advantage,money_lightgbm,3546,0.6424428626634944
+stack_context,shot type × manpower,SLAP / disadvantage,logistic,131,0.2506787044653148
+stack_context,shot type × manpower,SLAP / disadvantage,xgboost,131,-0.012096382514380772
+stack_context,shot type × manpower,SLAP / disadvantage,random_forest,131,-0.06530088354137288
+stack_context,shot type × manpower,SLAP / disadvantage,mlp,131,0.28066440445244983
+stack_context,shot type × manpower,SLAP / disadvantage,polynomial_explicit_svm,131,0.028888644819288233
+stack_context,shot type × manpower,SLAP / disadvantage,rbf_svm,131,-0.13240985326225768
+stack_context,shot type × manpower,SLAP / disadvantage,linear_full_svm,131,-0.19931736214763718
+stack_context,shot type × manpower,SLAP / disadvantage,money_lightgbm,131,0.8712200895501948
+stack_context,shot type × manpower,SLAP / even,logistic,9504,0.2723448172917339
+stack_context,shot type × manpower,SLAP / even,xgboost,9504,-0.0558250044385158
+stack_context,shot type × manpower,SLAP / even,random_forest,9504,-0.07128573253403686
+stack_context,shot type × manpower,SLAP / even,mlp,9504,0.24334327037278464
+stack_context,shot type × manpower,SLAP / even,polynomial_explicit_svm,9504,-0.00804071221734317
+stack_context,shot type × manpower,SLAP / even,rbf_svm,9504,-0.13595713571337248
+stack_context,shot type × manpower,SLAP / even,linear_full_svm,9504,-0.14373977883561556
+stack_context,shot type × manpower,SLAP / even,money_lightgbm,9504,0.8857127538600622
+stack_context,shot type × manpower,SNAP / advantage,logistic,4423,0.273951223336654
+stack_context,shot type × manpower,SNAP / advantage,xgboost,4423,-0.02658086967257301
+stack_context,shot type × manpower,SNAP / advantage,random_forest,4423,0.07095404360176753
+stack_context,shot type × manpower,SNAP / advantage,mlp,4423,0.13464184017896227
+stack_context,shot type × manpower,SNAP / advantage,polynomial_explicit_svm,4423,0.04240652266982224
+stack_context,shot type × manpower,SNAP / advantage,rbf_svm,4423,-0.16295158653810451
+stack_context,shot type × manpower,SNAP / advantage,linear_full_svm,4423,-0.1648115465393096
+stack_context,shot type × manpower,SNAP / advantage,money_lightgbm,4423,0.8243119165893172
+stack_context,shot type × manpower,SNAP / disadvantage,logistic,638,0.24423485678466036
+stack_context,shot type × manpower,SNAP / disadvantage,xgboost,638,-0.038776592915129485
+stack_context,shot type × manpower,SNAP / disadvantage,random_forest,638,-0.08805340836174542
+stack_context,shot type × manpower,SNAP / disadvantage,mlp,638,0.19723030310436618
+stack_context,shot type × manpower,SNAP / disadvantage,polynomial_explicit_svm,638,0.08914543103715078
+stack_context,shot type × manpower,SNAP / disadvantage,rbf_svm,638,-0.2024680839847691
+stack_context,shot type × manpower,SNAP / disadvantage,linear_full_svm,638,-0.19513399145532095
+stack_context,shot type × manpower,SNAP / disadvantage,money_lightgbm,638,1.0416681222720097
+stack_context,shot type × manpower,SNAP / even,logistic,22543,0.27088258725371145
+stack_context,shot type × manpower,SNAP / even,xgboost,22543,-0.08264323114198402
+stack_context,shot type × manpower,SNAP / even,random_forest,22543,-0.07960856399828228
+stack_context,shot type × manpower,SNAP / even,mlp,22543,0.14270768554424407
+stack_context,shot type × manpower,SNAP / even,polynomial_explicit_svm,22543,0.0554744725990895
+stack_context,shot type × manpower,SNAP / even,rbf_svm,22543,-0.198764932232519
+stack_context,shot type × manpower,SNAP / even,linear_full_svm,22543,-0.13335823425109067
+stack_context,shot type × manpower,SNAP / even,money_lightgbm,22543,1.0486772851846902
+stack_context,shot type × manpower,TIP / advantage,logistic,2100,0.2507394234907897
+stack_context,shot type × manpower,TIP / advantage,xgboost,2100,-0.024926461307755655
+stack_context,shot type × manpower,TIP / advantage,random_forest,2100,0.26827493166417243
+stack_context,shot type × manpower,TIP / advantage,mlp,2100,0.1357287328959365
+stack_context,shot type × manpower,TIP / advantage,polynomial_explicit_svm,2100,0.09155394001583178
+stack_context,shot type × manpower,TIP / advantage,rbf_svm,2100,-0.11963390363117792
+stack_context,shot type × manpower,TIP / advantage,linear_full_svm,2100,-0.1742520341682812
+stack_context,shot type × manpower,TIP / advantage,money_lightgbm,2100,0.6033835284792328
+stack_context,shot type × manpower,TIP / disadvantage,logistic,61,0.219619850263784
+stack_context,shot type × manpower,TIP / disadvantage,xgboost,61,0.0003814987024273466
+stack_context,shot type × manpower,TIP / disadvantage,random_forest,61,0.08672922221187546
+stack_context,shot type × manpower,TIP / disadvantage,mlp,61,0.18707678698240274
+stack_context,shot type × manpower,TIP / disadvantage,polynomial_explicit_svm,61,0.11819210062076255
+stack_context,shot type × manpower,TIP / disadvantage,rbf_svm,61,-0.15046552816156705
+stack_context,shot type × manpower,TIP / disadvantage,linear_full_svm,61,-0.18953926989195294
+stack_context,shot type × manpower,TIP / disadvantage,money_lightgbm,61,0.8197551807697022
+stack_context,shot type × manpower,TIP / even,logistic,8469,0.24670156757443137
+stack_context,shot type × manpower,TIP / even,xgboost,8469,-0.07487057402267677
+stack_context,shot type × manpower,TIP / even,random_forest,8469,0.09812746741347751
+stack_context,shot type × manpower,TIP / even,mlp,8469,0.1408426635720112
+stack_context,shot type × manpower,TIP / even,polynomial_explicit_svm,8469,0.10836919560060312
+stack_context,shot type × manpower,TIP / even,rbf_svm,8469,-0.1458575191961448
+stack_context,shot type × manpower,TIP / even,linear_full_svm,8469,-0.13885645422045473
+stack_context,shot type × manpower,TIP / even,money_lightgbm,8469,0.8325690172876594
+stack_context,shot type × manpower,UNKNOWN / advantage,logistic,288,0.2785803908479693
+stack_context,shot type × manpower,UNKNOWN / advantage,xgboost,288,0.029157983029910864
+stack_context,shot type × manpower,UNKNOWN / advantage,random_forest,288,0.25017789831388115
+stack_context,shot type × manpower,UNKNOWN / advantage,mlp,288,0.04273826820739574
+stack_context,shot type × manpower,UNKNOWN / advantage,polynomial_explicit_svm,288,0.06310709436843412
+stack_context,shot type × manpower,UNKNOWN / advantage,rbf_svm,288,-0.17086241063685956
+stack_context,shot type × manpower,UNKNOWN / advantage,linear_full_svm,288,-0.15423572149951828
+stack_context,shot type × manpower,UNKNOWN / advantage,money_lightgbm,288,0.7845844870207661
+stack_context,shot type × manpower,UNKNOWN / disadvantage,logistic,21,0.24045080751595502
+stack_context,shot type × manpower,UNKNOWN / disadvantage,xgboost,21,0.04213404342751667
+stack_context,shot type × manpower,UNKNOWN / disadvantage,random_forest,21,0.0811043853697381
+stack_context,shot type × manpower,UNKNOWN / disadvantage,mlp,21,0.11128238846633048
+stack_context,shot type × manpower,UNKNOWN / disadvantage,polynomial_explicit_svm,21,0.08491083736252247
+stack_context,shot type × manpower,UNKNOWN / disadvantage,rbf_svm,21,-0.2045959260274494
+stack_context,shot type × manpower,UNKNOWN / disadvantage,linear_full_svm,21,-0.17916651762703384
+stack_context,shot type × manpower,UNKNOWN / disadvantage,money_lightgbm,21,1.0028518058363058
+stack_context,shot type × manpower,UNKNOWN / even,logistic,854,0.28414942642275737
+stack_context,shot type × manpower,UNKNOWN / even,xgboost,854,-0.02408718240351849
+stack_context,shot type × manpower,UNKNOWN / even,random_forest,854,0.09263937483773978
+stack_context,shot type × manpower,UNKNOWN / even,mlp,854,0.03609825977268017
+stack_context,shot type × manpower,UNKNOWN / even,polynomial_explicit_svm,854,0.06568259382314673
+stack_context,shot type × manpower,UNKNOWN / even,rbf_svm,854,-0.19534744653681274
+stack_context,shot type × manpower,UNKNOWN / even,linear_full_svm,854,-0.11008773259324141
+stack_context,shot type × manpower,UNKNOWN / even,money_lightgbm,854,1.0139484476843752
+stack_context,shot type × manpower,WRAP / advantage,logistic,35,0.2983086952748654
+stack_context,shot type × manpower,WRAP / advantage,xgboost,35,-0.05469181567897676
+stack_context,shot type × manpower,WRAP / advantage,random_forest,35,0.23217411705747917
+stack_context,shot type × manpower,WRAP / advantage,mlp,35,0.10075890039119348
+stack_context,shot type × manpower,WRAP / advantage,polynomial_explicit_svm,35,0.0699620254146137
+stack_context,shot type × manpower,WRAP / advantage,rbf_svm,35,-0.13447145566975613
+stack_context,shot type × manpower,WRAP / advantage,linear_full_svm,35,-0.16535192791168346
+stack_context,shot type × manpower,WRAP / advantage,money_lightgbm,35,0.724155704333199
+stack_context,shot type × manpower,WRAP / disadvantage,logistic,13,0.27476354577080964
+stack_context,shot type × manpower,WRAP / disadvantage,xgboost,13,-0.04997498508540891
+stack_context,shot type × manpower,WRAP / disadvantage,random_forest,13,0.0731000828163797
+stack_context,shot type × manpower,WRAP / disadvantage,mlp,13,0.14384678333244502
+stack_context,shot type × manpower,WRAP / disadvantage,polynomial_explicit_svm,13,0.09548399628183664
+stack_context,shot type × manpower,WRAP / disadvantage,rbf_svm,13,-0.16818534904780502
+stack_context,shot type × manpower,WRAP / disadvantage,linear_full_svm,13,-0.1848002485546105
+stack_context,shot type × manpower,WRAP / disadvantage,money_lightgbm,13,0.9508629067441252
+stack_context,shot type × manpower,WRAP / even,logistic,683,0.3013093485070027
+stack_context,shot type × manpower,WRAP / even,xgboost,683,-0.11349751910817857
+stack_context,shot type × manpower,WRAP / even,random_forest,683,0.0810151244560715
+stack_context,shot type × manpower,WRAP / even,mlp,683,0.09824761123101922
+stack_context,shot type × manpower,WRAP / even,polynomial_explicit_svm,683,0.0827234297246915
+stack_context,shot type × manpower,WRAP / even,rbf_svm,683,-0.16379832471171105
+stack_context,shot type × manpower,WRAP / even,linear_full_svm,683,-0.12863319346461233
+stack_context,shot type × manpower,WRAP / even,money_lightgbm,683,0.9507143700573524
+stack_context,shot type × manpower,WRIST / advantage,logistic,6841,0.24720053598681788
+stack_context,shot type × manpower,WRIST / advantage,xgboost,6841,-0.04226775330017568
+stack_context,shot type × manpower,WRIST / advantage,random_forest,6841,0.15520844177466203
+stack_context,shot type × manpower,WRIST / advantage,mlp,6841,0.18192024524232722
+stack_context,shot type × manpower,WRIST / advantage,polynomial_explicit_svm,6841,0.04520403715376557
+stack_context,shot type × manpower,WRIST / advantage,rbf_svm,6841,-0.1628088926840993
+stack_context,shot type × manpower,WRIST / advantage,linear_full_svm,6841,-0.18885498906931336
+stack_context,shot type × manpower,WRIST / advantage,money_lightgbm,6841,0.7533284316641801
+stack_context,shot type × manpower,WRIST / disadvantage,logistic,1309,0.21139147174683118
+stack_context,shot type × manpower,WRIST / disadvantage,xgboost,1309,-0.04762642811895208
+stack_context,shot type × manpower,WRIST / disadvantage,random_forest,1309,-0.002555758743080382
+stack_context,shot type × manpower,WRIST / disadvantage,mlp,1309,0.24631304532827805
+stack_context,shot type × manpower,WRIST / disadvantage,polynomial_explicit_svm,1309,0.09118231649236218
+stack_context,shot type × manpower,WRIST / disadvantage,rbf_svm,1309,-0.1985060374168465
+stack_context,shot type × manpower,WRIST / disadvantage,linear_full_svm,1309,-0.2199825809325562
+stack_context,shot type × manpower,WRIST / disadvantage,money_lightgbm,1309,0.9678272479565392
+stack_context,shot type × manpower,WRIST / even,logistic,39785,0.24032572356614554
+stack_context,shot type × manpower,WRIST / even,xgboost,39785,-0.09937956211554401
+stack_context,shot type × manpower,WRIST / even,random_forest,39785,0.00319452548152444
+stack_context,shot type × manpower,WRIST / even,mlp,39785,0.19462611848982064
+stack_context,shot type × manpower,WRIST / even,polynomial_explicit_svm,39785,0.06299934212560342
+stack_context,shot type × manpower,WRIST / even,rbf_svm,39785,-0.1978535512965899
+stack_context,shot type × manpower,WRIST / even,linear_full_svm,39785,-0.16022389418482216
+stack_context,shot type × manpower,WRIST / even,money_lightgbm,39785,0.976718247694475
+stack_global,overall,all shots,logistic,111054,0.16187171237425033
+stack_global,overall,all shots,xgboost,111054,-0.006551097643817053
+stack_global,overall,all shots,random_forest,111054,0.006755627255229439
+stack_global,overall,all shots,mlp,111054,0.1511847498894226
+stack_global,overall,all shots,polynomial_explicit_svm,111054,0.029058014756236584
+stack_global,overall,all shots,rbf_svm,111054,-0.1789706710144117
+stack_global,overall,all shots,linear_full_svm,111054,-0.10495436363005162
+stack_global,overall,all shots,money_lightgbm,111054,0.95672515908009
