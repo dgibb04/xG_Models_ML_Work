@@ -9,6 +9,12 @@ Peer-reviewed papers are marked **(peer-reviewed)**. Other sources are practitio
 - MoneyPuck shot data and methodology: https://moneypuck.com/data.htm · https://moneypuck.com/about.htm
 - MoneyPuck shot data dictionary: https://peter-tanner.com/moneypuck/downloads/MoneyPuck_Shot_Data_Dictionary.csv
 
+## Shot-level tracking and pre-shot context
+
+- NHL and AWS describe an expected-goal model using puck movement, goalie positioning, and traffic through the moment of release. [NHL/AWS Opportunity Analysis](https://aws.amazon.com/blogs/media/opportunity-analysis-gives-new-insight-into-the-quality-of-a-shot/)
+- The feature breakdown illustrates cross-ice puck movement, goalie alignment, possible sight-line obstruction, and pressure near the shooter. [Sportsnet feature breakdown](https://www.sportsnet.ca/nhl/article/opportunity-analysis-how-player-and-puck-tracking-data-help-us-measure-shot-quality/)
+- Clear Sight Analytics records pass setup, screens, and deflections for sequences ending in a shot on goal. A dataset for our eligible unblocked-attempt cohort would also need to cover misses. [Clear Sight Analytics methodology](https://www.csahockey.com/what-we-do)
+
 ## Hockey expected goals: models, baselines and evaluation
 
 - Macdonald, Lennon & Sturdivant (2012), *Evaluating NHL Goalies, Skaters, and Teams Using Weighted Shots*: https://arxiv.org/abs/1205.1746. An early logistic shot-probability model with ROC AUC 0.764, and the basis for equal shot weighting.

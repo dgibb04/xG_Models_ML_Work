@@ -23,10 +23,10 @@ from xg_utils.features import KEYS, RAW_COLUMNS, TARGET, prepare_shots
 from xg_utils.report_staging import staging_directory
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "02_models"))
-from cross_validate import load_development_cohort
-from score_random_forest import fit_locked_forest
-from score_stage5 import LOCKED_RUNS, fit_locked
-from train_models import fit_predict
+from development.cross_validate import load_development_cohort
+from scoring.score_random_forest import fit_locked_forest
+from scoring.score_stage5 import LOCKED_RUNS, fit_locked
+from baselines.train_models import fit_predict
 
 
 def read_manifest(path):

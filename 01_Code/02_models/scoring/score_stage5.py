@@ -4,6 +4,7 @@ import argparse
 from dataclasses import replace
 import json
 from pathlib import Path
+import sys
 from time import perf_counter
 
 import numpy as np
@@ -11,9 +12,11 @@ from sklearn.calibration import CalibratedClassifierCV
 from sklearn.frozen import FrozenEstimator
 from threadpoolctl import threadpool_limits
 
-from cross_validate import checksum, load_development_cohort, model_spec
-from cross_validate_linear_full import StoredMargins, calibration_margins, fit_svm
-from score_mlp import save_outputs
+SCRIPT_PATH = Path(__file__).resolve()
+sys.path[:0] = [str(SCRIPT_PATH.parents[3]), str(SCRIPT_PATH.parents[1])]
+from development.cross_validate import checksum, load_development_cohort, model_spec
+from development.cross_validate_linear_full import StoredMargins, calibration_margins, fit_svm
+from scoring.score_mlp import save_outputs
 from xg_utils import config
 from xg_utils.cross_validation import (
     assert_disjoint_games, cohort_fingerprints, fit_and_check_convergence,

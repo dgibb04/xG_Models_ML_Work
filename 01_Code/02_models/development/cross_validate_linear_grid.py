@@ -20,9 +20,10 @@ from sklearn.model_selection import StratifiedGroupKFold
 from sklearn.svm import LinearSVC
 from threadpoolctl import threadpool_limits
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
-from cross_validate import checksum, load_development_cohort, output_paths
-from cross_validate_linear_full import StoredMargins, ordered_keys_hash
+SCRIPT_PATH = Path(__file__).resolve()
+sys.path[:0] = [str(SCRIPT_PATH.parents[3]), str(SCRIPT_PATH.parents[1])]
+from development.cross_validate import checksum, load_development_cohort, output_paths
+from development.cross_validate_linear_full import StoredMargins, ordered_keys_hash
 from xg_utils import config
 from xg_utils.cross_validation import (
     N_FOLDS, assert_disjoint_games, fold_features, game_groups, make_folds, summarize_candidates,

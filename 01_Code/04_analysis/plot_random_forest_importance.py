@@ -11,7 +11,7 @@ import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(ROOT), str(ROOT / "01_Code" / "02_models")]
-from score_random_forest import fit_locked_forest
+from scoring.score_random_forest import fit_locked_forest
 from xg_utils import config
 from xg_utils.data import load_feature_columns, load_model_split
 

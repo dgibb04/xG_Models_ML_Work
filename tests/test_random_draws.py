@@ -4,7 +4,7 @@ import importlib.util
 from pathlib import Path
 import unittest
 
-SCRIPT = Path(__file__).resolve().parents[1] / "01_Code" / "02_models" / "make_random_draws.py"
+SCRIPT = Path(__file__).resolve().parents[1] / "01_Code" / "02_models" / "development" / "make_random_draws.py"
 spec = importlib.util.spec_from_file_location("make_random_draws", SCRIPT)
 make_random_draws = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(make_random_draws)

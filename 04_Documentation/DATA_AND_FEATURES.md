@@ -1,0 +1,11 @@
+# Data and features
+
+## Features and checks
+
+- **Geometry** uses distance in feet and absolute shot angle from the center line. The full feature set also uses signed lateral position and the adjusted x-coordinate. Distance and angle agree with the coordinates relative to the net at (89, 0) on all 336,312 retained shots.
+- **Game state** uses pre-shot goal differential and both skater counts from the shooting team’s perspective, plus period. The audit groups skater counts into even, advantage, and disadvantage and crosses them with tied, leading, and trailing score bands. Skater advantage can include an extra attacker. Validation had 18,492 advantage attempts with a 9.51% goal rate, compared with 90,074 even-strength attempts at 6.30%.
+- **Shot context** uses shot type, previous event type, time, distance and speed since the previous event, rebound, rush, off-wing, and shooter shift time. The preparation code fits one-hot categories on training only and maps missing or unseen values to UNKNOWN. It maps 1,982 training and 1,163 validation shot types to UNKNOWN because the source had no shot type recorded. The rush flag is unreliable in the source: MoneyPuck marks only 0.06–0.19% of shots as rushes, and those shots do not match its own definition (last event in another zone within 4 seconds). The flag stays in the features but carries almost no information, which is a data limitation for every model.
+- **Audit exceptions** include 27 score transitions after non-goal rows across train and validation. Every recorded goal with a following shot reconciled with its next pre-shot score. The training sample retains two rows with seven skaters on one side. The numeric audit also reports long shift times. We keep the delivered state values for these rows.
+- **Leakage control** uses an explicit feature list. Shot and game identifiers, the goal label, and MoneyPuck’s xGoal travel as metadata. The current outcome, post-shot fields, and external predictions stay outside the base-model feature matrix. MoneyPuck trained its published xG model on 2023–24 through 2025–26, so we reserve the external comparison for the final holdout. [MoneyPuck model methodology](https://moneypuck.com/about.htm)
+
+See the [results index](../03_Results/README.md#data-audits) for the audit tables.

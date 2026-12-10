@@ -17,7 +17,7 @@ from sklearn.model_selection import GroupShuffleSplit, StratifiedShuffleSplit
 from sklearn.preprocessing import StandardScaler
 from sklearn.svm import SVC
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
 from xg_utils import config
 from xg_utils.data import load_feature_columns, load_model_split
 from xg_utils.features import GAME_KEYS, KEYS, TARGET

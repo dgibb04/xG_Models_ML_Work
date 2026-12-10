@@ -8,8 +8,9 @@ import sys
 from sklearn.neural_network import MLPClassifier
 from threadpoolctl import threadpool_limits
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
-from cross_validate import checksum, load_development_cohort
+SCRIPT_PATH = Path(__file__).resolve()
+sys.path[:0] = [str(SCRIPT_PATH.parents[3]), str(SCRIPT_PATH.parents[1])]
+from development.cross_validate import checksum, load_development_cohort
 from xg_utils import config
 from xg_utils.cross_validation import (
     assert_disjoint_games, cohort_fingerprints, fit_mlp_with_early_stopping, fold_features,

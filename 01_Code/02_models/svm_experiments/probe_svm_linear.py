@@ -15,9 +15,10 @@ from sklearn.preprocessing import StandardScaler
 from sklearn.svm import LinearSVC
 from threadpoolctl import threadpool_limits
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
-from test_svm_higher_gamma import INITIAL, MATCHED, PREFIX as PRIOR_PREFIX, aligned_predictions, sha256
-from tune_svm import training_samples
+SCRIPT_PATH = Path(__file__).resolve()
+sys.path[:0] = [str(SCRIPT_PATH.parents[3]), str(SCRIPT_PATH.parents[1])]
+from svm_experiments.probe_svm_higher_gamma import INITIAL, MATCHED, PREFIX as PRIOR_PREFIX, aligned_predictions, sha256
+from svm_experiments.tune_svm import training_samples
 from xg_utils import config
 from xg_utils.data import load_feature_columns, load_model_split
 from xg_utils.features import GAME_KEYS, KEYS, TARGET

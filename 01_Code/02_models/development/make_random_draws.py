@@ -10,8 +10,8 @@ Two kinds of plan, both from the model's row in VALIDATION_PLAN.md:
 Either way the plan is fixed before any results are seen. Run cross_validate.py with
 --candidates-file pointing at the saved file. An existing plan is never overwritten.
 
-    python 01_Code/02_models/make_random_draws.py --space xgboost --draws 40 --out xgb_random
-    python 01_Code/02_models/make_random_draws.py --refine xgboost --out xgb_refine
+    python 01_Code/02_models/development/make_random_draws.py --space xgboost --draws 40 --out xgb_random
+    python 01_Code/02_models/development/make_random_draws.py --refine xgboost --out xgb_refine
 """
 
 import argparse
@@ -22,7 +22,7 @@ import sys
 
 import numpy as np
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
 from xg_utils import config
 
 SEARCH_SPACES = {

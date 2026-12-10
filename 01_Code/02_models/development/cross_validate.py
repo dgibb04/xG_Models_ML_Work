@@ -22,7 +22,7 @@ from sklearn.pipeline import Pipeline
 from sklearn.svm import LinearSVC, SVC
 from threadpoolctl import threadpool_limits
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
 from xg_utils import config
 from xg_utils.cross_validation import CALIBRATION_GAME_FRACTION, ModelSpec, evaluate_candidates, summarize_candidates
 from xg_utils.data import load_model_split
