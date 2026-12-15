@@ -12,6 +12,9 @@ __pycache__/
 03_Results/predictions/*.parquet
 03_Results/predictions/*_checkpoints/
 
+# LaTeX build output
+05_Report/build/
+
 # Notebooks / editors / OS
 .ipynb_checkpoints/
 .vscode/

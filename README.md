@@ -14,7 +14,7 @@ We trained eight models to predict whether an eligible NHL shot attempt becomes 
 | `02_Data/` | Local raw and processed data, public benchmark inputs, and run logs |
 | [03_Results](03_Results/README.md) | Holdout and validation tables, figures, and experiment records |
 | [04_Documentation](04_Documentation/README.md) | Data and features, validation protocol, project checklist, and references |
-| [05_Report](05_Report/README.md) | Writing outline and evidence by section |
+| [05_Report](05_Report/README.md) | IEEE LaTeX report and evidence by section |
 | [xg_utils](xg_utils/) and [tests](tests/) | Shared model and evaluation code, with unit tests |
 
 ## Study design
