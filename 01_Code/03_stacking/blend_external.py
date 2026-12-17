@@ -213,6 +213,8 @@ def frozen_internal(probabilities, labels, manifest):
 
 
 COMPARISONS = {
+    "money_lightgbm": ["stack_internal"],
+    "stack_global": ["stack_internal"],
     "stack_internal": ["stack_external", "stack_full", "stack_with_moneypuck", "recalibrated_stack"],
     "moneypuck": ["stack_external", "stack_full", "stack_with_moneypuck"],
     "stack_external": ["stack_full"],

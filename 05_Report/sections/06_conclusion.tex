@@ -1,6 +1,23 @@
 \section{Conclusion and Future Work}
 \label{sec:conclusion}
 
-\textit{Summarize the main conclusions and their significance. Propose
-testing richer pre-shot tracking on a new holdout, using the same eligible-shot
-definition and comparing against the existing context-aware stack.}
+\textit{Summarize the main conclusions and their significance.}
+
+\subsection{Future Work}
+
+Future work could test whether finer hockey situations improve xG. The
+existing event data can distinguish same-side from cross-slot rebounds and
+separate 5-on-4, 5-on-3, and 6-on-5 chances. A complementary approach is to
+manually tag a sample of game video for cross-crease passes, one-timers,
+screens, defensive pressure, and lateral goalie movement before release.
+Tag goals, saves, and misses using the same definitions, and have two
+reviewers independently tag a subset to measure agreement. With access to
+synchronized puck and player tracking, the same situations could be measured
+at larger scale~\cite{aws2023opportunity}.
+
+Add these measurements as features in the standalone models and test them as
+context inputs that let the stack vary its weights by shot situation.
+Compare the augmented models with the current context-aware stack on the
+same eligible attempts in a fresh holdout. Use paired log loss to measure the
+overall gain and examine calibration in the situations the new features
+describe.

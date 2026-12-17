@@ -49,7 +49,19 @@ and omission experiments; use the 2026–27 holdout for final performance
 claims. Treat subgroup findings as exploratory and report sample sizes for
 specific shot categories.
 
-Discuss richer pre-shot tracking as future work (for example, cross-slot pass
-timing, goalie positioning and lateral movement, screens, and defensive
-pressure). Compare on a new holdout with the same eligible-shot definition and
-the existing context-aware stack.
+## Future work
+
+Test finer situations from the existing event data, such as same-side versus
+cross-slot rebounds and exact skater configurations (5-on-4, 5-on-3, and
+6-on-5). Add these as pre-shot predictors in the standalone models or as
+context inputs that let the stack vary its model weights.
+
+Pilot manual video tagging for cross-crease passes, one-timers, screens,
+defensive pressure, and goalie movement before release. Use a short tagging
+guide, include goals, saves, and misses, and have two reviewers independently
+tag a subset to check agreement. Synchronized puck and player tracking could
+extend these measurements to more games. [Tracking references](../04_Documentation/sources.md#shot-level-tracking-and-pre-shot-context)
+
+Evaluate the added features on the same eligible attempts as the current
+context-aware stack, using a fresh holdout. Compare paired log loss and report
+calibration by shot situation where the sample is large enough.

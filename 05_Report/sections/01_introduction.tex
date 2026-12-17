@@ -1,6 +1,64 @@
 \section{Introduction}
 \label{sec:introduction}
 
-\textit{Introduce the expected-goals problem and its importance. State the
-research gap, project objectives, and significance of comparing standalone
-models, stacked models, and public benchmarks.}
+Expected goals (xG) in NHL hockey estimates the probability that a shot attempt
+results in a goal given features such as shot location, shot type, and game
+state~\cite{macdonald2012weighted,moneypuck-model}. Summed over shots, xG
+estimates how many goals a player or team would be expected to score or concede
+given the chances created or allowed. In an even-strength analysis, Sprigings
+and Toumi found that xG predicted future scoring better than shot
+counts~\cite{sprigings2015expected}. The metric is used in team analysis,
+broadcasts, and public statistics sites~\cite{nhl2021xg,aws2023opportunity}.
+
+Several public hockey xG models use gradient-boosted trees and fit separate
+models by strength state~\cite{younggren2021expected,hockeystats-model,
+safvenberg2022expected}. Their published evaluations commonly report the area
+under the receiver operating characteristic curve (ROC AUC), with uneven
+coverage of calibration. A model can rank shots effectively while
+systematically over- or underpredicting goals, limiting the usefulness of its
+probability estimates~\cite{robberechts2020availability}. Differences in shot
+definitions, seasons, and evaluation splits also limit direct comparisons
+across published results~\cite{younggren2021expected,hockeystats-model,
+safvenberg2022expected}.
+
+The hockey xG studies we reviewed generally focused on a chosen model family.
+This leaves open how a broader set of learners, including support vector
+machines (SVMs), compare under the same leakage-controlled protocol, and
+whether stacking improves on the strongest individual model across shot
+situations. A fair comparison with public predictions also requires shots
+outside the public model's training window. MoneyPuck, for example, trained
+its published model on shots from 2023--24 through
+2025--26~\cite{moneypuck-model}.
+
+This empirical study has four objectives. We (O1) compare eight standalone
+learners under one protocol, (O2) test whether global and context-aware stacks
+improve on the strongest standalone model, (O3) evaluate whether public xG
+predictions add information to our stack, and (O4) explore how model
+performance and contributions vary by shot situation. We used game-grouped
+cross-validation for development, the 2025--26 season for model selection, and
+a frozen 2026--27 snapshot for final evaluation after locking the model
+configurations.
+
+The context-aware stack had the lowest observed holdout log loss among our
+internal models (0.2185), edging out the global stack and the strongest
+standalone model. Published MoneyPuck xG scored 0.2223. Blending MoneyPuck
+with the internal stack increased log loss, and the small gain from adding
+hockeyR was inconclusive relative to recalibrating the internal stack alone.
+Gradient-boosted trees led the standalone models. In development, a single
+XGBoost model outperformed separate XGBoost models fit by strength state.
+
+The study contributes a reproducible protocol with log loss as the primary
+metric and calibration assessed separately, a comparison that includes
+kernel SVMs, a stack that varies model weights by shot situation, and a
+later-season comparison with public benchmarks. The results illustrate how
+models can contribute differently across shot situations. The strength-state
+experiment suggests a benefit from pooling data when some situations have
+fewer examples. For practitioners, the holdout results show that an in-house
+ensemble can improve on a public benchmark and that the value of blending
+depends on the public predictor and how it is combined.
+
+Section~\ref{sec:background} reviews related work.
+Section~\ref{sec:methods} describes the data, models, and evaluation protocol.
+Section~\ref{sec:results} presents the results, and
+Section~\ref{sec:discussion} discusses their implications and limitations.
+Section~\ref{sec:conclusion} concludes with directions for future work.

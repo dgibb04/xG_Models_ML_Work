@@ -1,27 +1,446 @@
 \section{Data and Methods}
 \label{sec:methods}
 
-The shot-level data used in this project are provided by MoneyPuck
-\cite{moneypuck-data}.
+\subsection{Research Objectives}
+\label{sec:methods-objectives}
 
-\subsection{Dataset and Eligibility}
-\textit{Describe the shot data, eligible-shot definition, study period, data
-quality checks, and train, validation, and holdout splits.}
+We asked whether models trained on the same public shot-event data yield better
+goal probabilities when combined, and whether the improvement depends on shot
+situation. (H1) We expected the context-aware stack to improve on the best
+standalone model if the base models made complementary errors.
 
-\subsection{Features and Models}
-\textit{Describe the features, standalone models, public benchmarks, and
-stacking approaches. Explain how the context-aware stack uses shot situation.}
+\begin{itemize}
 
-\subsection{Training and Model Selection}
-\textit{Explain preprocessing, game-grouped cross-validation, out-of-fold
-predictions, candidate selection on 2025--26 data, and the rationale for the
-chosen protocol.}
+\item \textbf{O1.} Compare eight standalone learners under a shared evaluation
+  protocol to establish a reproducible benchmark for hockey xG. Research:
+  published xG models are evaluated on different seasons, shot definitions, and
+  metrics, and to our knowledge none has tested support vector machines, so a
+  common protocol allows for a fair comparison. Practice: it shows
+  analysts whether more complex models produce better-calibrated probabilities,
+  not just better shot rankings.
+
+\item \textbf{O2.} Compare both global and context-aware stacks with the best performing
+  standalone model to test whether shot-specific weighting improves xG.
+  Research: this tests H1, whether different learners are more accurate in
+  different shot situations rather than one learner dominating everywhere.
+  Practice: it indicates whether the cost of maintaining multiple models is
+  repaid in accuracy.
+
+\item \textbf{O3.} Test whether MoneyPuck and hockeyR predictions improve on/add to an
+  in-house stack enough to justify using external inputs. Research: public
+  models are often compared on seasons they were trained on; scoring them on an
+  unseen season gives a fair out-of-sample comparison. Practice: it tells a
+  an interested party whether to rely on freely available xG, build its own, or combine the
+  two.
+
+\item \textbf{O4.} Explore how model contributions vary by
+  situation to identify which specific areas predictions may be more or less reliable.
+  Research: situations where all models struggle may point to information missing
+  from public shot data. Practice: it flags situations, such as power plays and
+  rebounds, where xG values deserve more caution. Results for O4 are
+  exploratory.
+
+\end{itemize}
+
+\subsection{Data and Study Design}
+
+We used MoneyPuck's public NHL shot-event files and data
+dictionary~\cite{moneypuck-data}. The unit of analysis was an unblocked
+regular-season attempt with a goalie in net. Goals were positive cases. Shots
+on goal that were saved and missed attempts were negative cases.
+
+MoneyPuck's shot files contain only unblocked
+attempts~\cite{moneypuck-data}, which matches common practice in public xG models.  This is because NHL released data records blocked shots at the location of the block rather than where the shot was taken, which would make location data not match with unblocked attempts. ~\cite{evolving-hockey-glossary}. Playoff games are
+excluded because only the 16 qualifying teams play in them, so they do not
+represent the league as a whole; excluding them also keeps the development and
+validation seasons comparable with the 2026--27 holdout, which contains only
+regular-season games as the playoffs have not yet occurred. Empty-net attempts are excluded because they have no
+goaltender to beat, and thus no meaningful xG value. This removed 15,407 playoff and
+1,677 empty-net attempts from 242,342 raw rows in the development seasons; in the validation season it
+removed 7,260 and 957 from 119,271.
+
+We applied the same filters to all splits and audited shot counts,
+goal labels, coordinates, and game states. Recorded distance and angle agreed
+with the shot coordinates on all development and validation shots, and
+missing shot types (1,982 development, 1,163 validation) were mapped to an
+unknown category. The November 24 snapshot was frozen before
+final scoring.
+
+\begin{table}[t]
+\centering
+\caption{Eligible shots by temporal split}
+\label{tab:methods-cohorts}
+\begin{tabular}{lrrr}
+\hline
+Split & Games & Shots & Goals (\%) \\
+\hline
+Development (2023--25) & 2,624 & 225,258 & 6.67 \\
+Validation (2025--26) & 1,312 & 111,054 & 6.85 \\
+Holdout (2026--27 snapshot) & 384 & 31,836 & 7.24 \\
+\hline
+\end{tabular}
+\end{table}
+
+Goals are rare in hockey on a per shot attempt basis: 6.7--7.2\% of eligible attempts scored in each measured split
+(Table~\ref{tab:methods-cohorts}). A model that always predicts the base rate
+is therefore a strong naive reference, and accuracy is uninformative, so we
+kept the natural class balance and evaluated probabilities directly. Goal rates
+have also shown to vary depending ongame state (Table~\ref{tab:methods-situations}): power-play
+attempts scored about 50\% more often than those at even-strength, rebounds at
+nearly double the overall rate, and overtime attempts at roughly double the rate
+of regulation attempts. These differences motivated the game-state features and
+the situation-level analysis in O4. These rates were stable between the development
+and validation seasons.
+
+\begin{table}[t]
+\centering
+\caption{Goal rate by shot situation}
+\label{tab:methods-situations}
+\begin{tabular}{@{}p{0.36\columnwidth}rrrr@{}}
+\hline
+ & \multicolumn{2}{c}{Development} & \multicolumn{2}{c}{Validation} \\
+Situation & Shots & Goal \% & Shots & Goal \% \\
+\hline
+Even strength & 183,218 & 6.06 & 90,074 & 6.30 \\
+Shooting team has advantage & 36,792 & 9.57 & 18,492 & 9.51 \\
+Shooting team short-handed & 5,248 & 7.43 & 2,488 & 7.07 \\
+Rebound & 16,937 & 11.80 & 9,008 & 11.05 \\
+Overtime (period 4) & 2,672 & 14.26 & 1,672 & 12.26 \\
+\hline
+\end{tabular}
+\end{table}
+
+The shared representation had 36 encoded features covering shot geometry,
+manpower, score, period, shot type, and previous-event context. LightGBM used
+44 inputs, including additional movement and shift-related information. Every
+feature had to be known at the moment of the shot: we used the time since the
+previous event but excluded the time until the next event, because the next
+event's timing, score, or skater counts can potentially leak whether the current shot was
+a goal. Shot and game identifiers aligned predictions across models. The goal
+label, post-shot fields, and published xG were excluded from the base-model
+inputs. We learned category levels and scaling on fitting data only and mapped
+unknown values to a fallback category.
+
+Development used five stratified, game-grouped folds, keeping all shots from a
+game together to reduce dependence between fitting and assessment
+sets~\cite{roberts2017crossvalidation}. Calibration and early stopping used
+games inside the outer training partition. We used 2025--26 for later-season
+comparison, stack selection, and the hockeyR blending layer. The frozen 2026--27
+snapshot was reserved for evaluating the locked configurations.
+
+\subsection{Tuning Stages and Standalone Models}
+
+The main tuning workflow began with a smoke test, screened settings such as
+scaling or class weights, ran a coarse search, refined promising settings/parameters,
+tested a larger fitting budget or a structural variant where appropriate, and
+locked the final recipe for later-season scoring. Search ranges focused on the
+hyperparameters that prior work identified as most influential for each model
+family~\cite{probst2019tunability}. We used small grids when two or three
+hyperparameters were tuned and a fixed budget of seeded random draws for larger
+search spaces~\cite{bergstra2012random}; each search was written down before it
+was run. Development searches ranked candidates by pooled out-of-fold log loss.
+Because repeatedly choosing among many candidates on the same folds can overfit
+them~\cite{cawley2010overfitting}, the usual promotion rule required a more
+complex setting to improve log loss in at least four of five folds, with a
+paired 95\% interval below zero in order for the change to be implemented. The initial baseline grid used
+2025--26 directly, and LightGBM's first coarse winner seeded a continued search
+after its interval against the starting model included zero.
+
+\paragraph{Logistic regression.}
+For both the distance-and-angle and full-feature baselines, we used
+training-fitted standardization and tested $L_2$ regularization at
+$C\in\{0.001,0.01,0.1,1\}$ on 2025--26. The full-feature model selected
+$C=0.1$ and served as the logistic reference on the grouped development
+folds. The geometry model selected $C=0.001$, the smallest value in the
+original grid. We followed up with an eight-setting grid crossing $L_1$ and
+$L_2$ with $C\in\{0.0005,0.00075,0.001,0.0015\}$ using SAGA. The geometry
+model retained $L_2$ and $C=0.001$. As an exploratory baseline, Gaussian
+Naive Bayes tested variance smoothing values
+$\{10^{-4},10^{-2},0.1,1,10\}$ and selected 10. The final eight-model
+comparison used full-feature logistic regression as its baseline.
+
+\paragraph{Linear SVM.}
+Support vector machines fit a maximum-margin decision
+boundary~\cite{cortes1995support} and have outputs in the form of scores rather than probabilities. To accommodate for this,
+SVMs were calibrated with a Platt sigmoid. For the linear SVM, we used a similar approach to the logistic regression.
+We first fit the full-data
+reference at $C=1$, then tested $C\in\{0.001,0.01,0.1\}$ against it on
+identical outer folds and inner calibration folds. All four settings used
+standardized inputs, $L_2$ regularization, squared hinge loss, and equal
+class weights. We retained $C=1$ because it had the lowest pooled log loss.
+At each setting, we fitted a Platt sigmoid on margins from inner game-grouped
+out-of-fold predictions and refit the classifier on all available outer
+training shots~\cite{platt1999probabilities}.
+
+\paragraph{RBF and polynomial SVMs.}
+For the RBF kernel, smaller $\gamma$ lets each training example influence
+shots farther away in feature space. Larger $\gamma$ makes the fit more
+local and can amplify sensitivity to individual
+examples~\cite{sklearn-rbf-parameters}. Hsu et al.\ recommend searching
+$C$ and $\gamma$ jointly on an exponentially spaced grid, then refining
+the most promising region~\cite{hsu2003guide}.
+
+An exploratory RBF grid crossed $C\in\{0.25,1,4\}$ with gamma multipliers
+$\{0.25,1,4\}$. We anchored the grid to scikit-learn's
+\emph{scale} rule, $\gamma_0=1/[d\,\mathrm{Var}(X)]$, where $d$ is the
+feature count and $X$ is the standardized fitting matrix~\cite{sklearn-svc}.
+This gave $\gamma_0=0.03125$. The multipliers tested one broader setting,
+the default scale, and one more local setting at equal factor-of-four
+steps. The actual $\gamma$ values were 0.0078125, 0.03125, and 0.125.
+We used 20,000 fitting
+shots and 5,000 calibration shots from separate games. The original grid
+winner used $C=4$ and $\gamma=0.125$ (validation log loss 0.24526). Since
+0.125 was the upper end of the grid, we doubled $\gamma$ to 0.25 at the same
+$C$ and on the same samples. The follow-up raised validation log loss to
+0.24651, so 0.125 remained the best setting in this exploratory comparison.
+Early kernel runs showed a large fitting-to-assessment AUC gap. The unweighted
+polynomial fit also put nearly all goals at the dual coefficient bound, and its
+fitted calibration sigmoid reversed the ranking.
+
+Before tuning the kernels, we tested two choices about how the SVMs learn.
+First, we compared scaling all features with scaling only continuous
+features such as shot distance and angle. Scaling a rare binary flag can
+give it an unusually large value and make two otherwise similar shots
+look far apart to the kernel. Second, we compared giving every shot the
+same weight with giving goals more weight because they were rarer, and more important to identify correctly.
+We tested these combinations at fixed kernel settings. For RBF, we used
+$C=16$ and $\gamma=2^{-7}$. For polynomial, we used degree 2, $C=10$,
+$\gamma=1/32$, and $\mathrm{coef0}=1$. The all-feature polynomial run
+stopped before completing five folds. Based on the completed runs, we
+scaled continuous features only and used balanced class weights for both
+kernels.
+
+We used Platt calibration to convert SVM scores into goal probabilities.
+Each calibration fit used 5,000 shots from games held apart from both
+model fitting and assessment. Exact kernel fitting time grows at least
+quadratically with the number of shots~\cite{sklearn-svc}. To keep the
+later runs practical, we used fitting samples of 20,000 to 100,000 shots
+and flagged any fit that reached the two-million-iteration limit.
+
+\emph{RBF coarse search and refinement.}
+The nine-setting coarse grid crossed $C\in\{1,16,256\}$ with
+$\gamma\in\{2^{-9},2^{-7},2^{-5}\}$ on 20,000 fitting shots per fold.
+These $\gamma$ settings are a quarter of, equal to, and four times the
+grouped setup value $2^{-7}$. The winner was $C=16,\gamma=2^{-9}$, the
+lowest $\gamma$ in the coarse grid. To probe farther in that direction,
+the refinement crossed
+$C\in\{8,16,32\}$ with $\gamma\in\{2^{-11},2^{-9}\}$, using the existing
+coarse winner as the reference and fitting the five new settings. The
+closest challenger, $C=32,\gamma=2^{-9}$, scored 0.21788 versus 0.21777 for
+the winner, so the existing setting was kept. At the retained settings, increasing the fitting budget to
+50,000 and then 100,000 shots lowered pooled log loss to 0.21701 and
+0.21636. We locked the 100,000-shot recipe.
+
+\emph{Polynomial coarse search and scale-up.}
+The eight-setting coarse grid crossed degrees $\{2,3\}$ with
+$C\in\{0.1,1,10,100\}$ on 20,000 fitting shots per fold, holding
+$\gamma=1/32$ and $\mathrm{coef0}=1$. Both $C=100$ candidates hit the
+iteration limit in every fold. Degree 2 with $C=0.1$ had the lowest coarse
+log loss (0.21875). Since it was at the lower edge of the grid, we tested
+$C=0.01$ and $0.03$ at degree 2. Both increased log loss, and so were not selected.
+The coarse winner improved on the matched linear SVM in three of five folds, so it
+proceeded to the training-budget comparison without further refinement.
+Exact fitting at 50,000 and 100,000 shots reduced log loss to 0.21754 and
+0.21669. The 100,000-shot fit took about 18 minutes per fold. For the final
+model, we represented $(1+x^\top z/32)^2$ with an explicit degree-2 feature
+map and used a primal squared-hinge linear SVM with $C=0.1$. This let us
+fit on every development shot outside the calibration games and lowered
+pooled log loss to 0.21555.
+
+\paragraph{Random forest.}
+The random forest averaged goal-probability estimates from trees fitted to
+bootstrap samples of the training shots~\cite{breiman2001forests}. We used a
+20-tree smoke test to check that training and evaluation ran successfully.
+It used depth 10, a minimum of 20 shots per leaf, and square-root feature
+sampling. We then evaluated 12 coarse candidates with 500 trees and equal
+class weights on the same five game-grouped folds. Tree depth (10, 20, or
+unlimited) controlled how many successive splits a tree could make. Minimum
+leaf size (1, 5, 20, or 50 shots) controlled how many examples supported
+each leaf's goal-rate estimate. At each split, the tree considered a random
+subset of the features. We tried the square root of the feature count,
+33\%, and 50\% to vary how similar the trees' splits could be.
+
+The best coarse setting used depth 20, a minimum of 20 shots per leaf,
+and 33\% feature sampling. Its fitting AUC exceeded its out-of-fold AUC
+by 0.136. To test whether simpler trees would generalize better, we kept
+feature sampling at 33\% and crossed depths $\{15,20\}$ with minimum
+leaf sizes $\{35,50\}$. Depth 15 and a minimum of 35 shots per leaf gave
+the lowest pooled log loss (0.21137 versus 0.21167 for the coarse winner),
+improved log loss in all five folds, and reduced the AUC gap to 0.079.
+We locked that setting with 500 trees and 33\% feature sampling.
+
+\paragraph{XGBoost.}
+The smoke test used depth 6 and a learning rate of 0.1. The setup screen
+compared maximum leaf-weight update steps of 0 and 1 and retained 0.
+We evaluated 40 random settings from a 648-setting space with learning
+rates $\{0.02,0.05,0.1\}$, depths $\{3,4,6\}$, minimum child weights
+$\{1,10,50\}$, row and column sampling fractions each in $\{0.7,1\}$,
+minimum split gains $\gamma\in\{0,1,5\}$, and $L_2$ penalties
+$\lambda\in\{1,10\}$. The coarse winner used depth 4, learning rate 0.02,
+minimum child weight 1, row subsampling 0.7, full column sampling, and
+$\gamma=\lambda=1$.
+
+The refinement crossed learning rates $\{0.01,0.02\}$, row sampling
+fractions $\{0.5,0.7\}$, and $\gamma\in\{0.5,1,2\}$. This included the
+coarse winner as a replay. Two additional candidates changed only depth
+to 5 or minimum child weight to 5. We used 50 rounds of early-stopping
+patience on a separate 20\% of development games, with a 2,000-tree limit
+and 4,000 for learning rate 0.01. The refinement left the coarse winner
+in place under the promotion rule. We then replayed that configuration
+with unscaled inputs and confirmed it reproduced the scaled predictions.
+Public hockey models commonly fit separate
+models by strength state~\cite{younggren2021expected,hockeystats-model}, so we
+tested separate even-strength, power-play, and short-handed fits. They
+increased log loss overall (+0.00086) and in every strength state, so we
+retained the pooled model, which already receives the skater counts and can
+share patterns across states~\cite{chen2016xgboost}.
+
+\paragraph{LightGBM.}
+Its additional movement and fatigue inputs were adapted from a public
+MoneyPuck-based benchmark~\cite{bloebaum-xg-puck}. After replaying the
+depth-6 baseline fold, we crossed depth and maximum-leaf pairs
+$(4,15)$, $(6,31)$, and $(8,63)$ with minimum leaf sizes $\{25,75\}$.
+The original $(6,31,25)$ recipe supplied one of the six settings. The best
+new candidate was $(4,15,25)$, but its paired interval against the baseline
+included zero. The continued search used it as the reference and tested
+pairs $(3,7)$ and $(5,23)$ at minimum leaf sizes $\{25,75\}$, plus
+$(4,15)$ at minimum leaf sizes $\{10,40\}$. Across both grids, learning
+rate stayed at 0.04. We selected the tree count using a separate 20\% of
+games, 50 rounds of patience, and a 1,600-tree limit, then refit on the full
+fitting pool. The continued-search winner used depth 5, at most 23 leaves,
+and at least 25 samples per leaf. The final refit used 552
+trees~\cite{ke2017lightgbm}.
+
+\paragraph{Multilayer perceptron.}
+The initial 32-unit network used learning rate 0.001 and $L_2$ strength
+$10^{-4}$. The 12 coarse candidates drew from hidden-layer architectures
+$(32)$, $(64,32)$, and $(128,64)$, learning rates $\{0.0003,0.001\}$,
+and $L_2$ strengths $\{10^{-5},10^{-4},10^{-3}\}$. Learning rate was a
+priority for the gradient-trained network~\cite{bengio2012practical}.
+The four-setting refinement fixed the architecture at $(128,64)$ and
+crossed learning rates $\{0.0007,0.001\}$ with $L_2$ strengths
+$\{0.0005,0.003\}$. The locked network used Adam, a learning rate of 0.001,
+and $L_2$ strength of 0.003. Epoch selection used a separate 20\% of
+development games, a 100-epoch limit, and a patience of ten epochs.
+The final epoch selection chose nine epochs for the full-development
+refit~\cite{prechelt1998early}.
+
+\subsection{Stacking and External Benchmarks}
+
+We aligned each model's out-of-fold predictions by season, game, and shot ID,
+requiring exactly one finite probability per shot and model and identical fold
+assignments across models. Stacks were fit using out-of-fold predictions
+rather than in-sample ones because a base model's in-sample predictions reward
+overfitting; out-of-fold predictions reflect how each model performs on unseen
+games, making them a better proxy for generalization~\cite{wolpert1992stacked}. The global stack used an $L_2$-regularized
+logistic regression ($C = 1$) on the eight base-model logits, with
+probabilities clipped at $10^{-6}$, so each model received one weight for all shots.
+The context-aware stack added situation indicators and their interactions with
+the logits for manpower, rebounds, distance band, shot type, and rink area,
+allowing each model's weight to shift with the shot situation. Some situation
+cells are small (for example, about 5,200 short-handed development attempts),
+so we applied stronger shrinkage to the interaction terms than to the shared
+weights; situation-specific adjustments therefore stay close to the global
+weights unless the data clearly support them.
+
+We used two public xG models as external benchmarks. MoneyPuck publishes an xG
+value for every shot in its files~\cite{moneypuck-model}. For hockeyR, we
+scored the public SportsDataverse retrain, whose even-strength and
+special-teams boosters were trained on 2010--11 through
+2023--24~\cite{sportsdataverse-hockeyr}; because the boosters were trained with
+class weights, we subtracted the log class weight from each margin before the
+sigmoid so scores were on the probability scale. MoneyPuck event numbers did
+not match NHL event IDs, so we matched hockeyR predictions to MoneyPuck shots
+using the game, period, clock, event type, team, and shooter, rejecting
+ambiguous matches. This matched 108,238 of 111,054 validation shots and 31,032
+of 31,836 holdout shots (97.5\% each). We fit a hockeyR blending layer and a
+recalibration-only control on matched 2025--26 shots; the control tests whether
+any gain comes from hockeyR's information or only from recalibrating the
+internal stack. Because MoneyPuck's current model was trained on 2023--24
+through 2025--26, fitting its weight on 2025--26 would reward in-sample
+predictions, so we gave it a fixed 50\% weight in its
+blends~\cite{moneypuck-model}. The external stack averaged calibrated hockeyR
+and MoneyPuck. The full stack averaged the internal plus hockeyR layer and
+MoneyPuck. For unmatched shots we used MoneyPuck alone in the external stack
+and the internal--MoneyPuck blend in the full stack.
 
 \subsection{Evaluation}
-\textit{Define the evaluation metrics and paired comparisons. Explain how the
-2026--27 holdout was kept separate from model selection, and how subgroup
-analyses were conducted.}
+
+Log loss was the primary metric because it is a proper scoring rule: it is
+minimized only by the true probabilities, so it rewards calibration as well as
+discrimination. ROC AUC measures ranking alone and can be high for a model
+whose probabilities are systematically too high or too
+low~\cite{robberechts2020availability}. We also report ROC AUC, the Brier
+score, the ratio of total predicted to observed goals, and calibration
+intercept and slope, estimated by regressing the outcome on the logit of the
+predicted probability. A well-calibrated model has intercept near 0 and slope
+near 1; a slope below 1 indicates predictions that are too extreme, and above 1
+predictions that are too compressed.
+
+Calibration was addressed at every stage rather than checked only at the end.
+(i) Logistic regression, the tree ensembles, and the MLP were trained on the
+natural class balance without reweighting, which would distort probabilities.
+(ii) Every SVM, whose raw output is a margin rather than a probability, was
+Platt-calibrated on games not used to fit it~\cite{platt1999probabilities}.
+(iii) Calibration slope and predicted-to-observed goals were reviewed for every
+candidate before its settings were locked. (iv) The stackers are logistic
+regressions on base-model logits, so combining models also recalibrates them.
+(v) Recalibrated XGBoost and LightGBM, and a recalibration-only control for the
+hockeyR layer, were evaluated alongside the stacks so that gains from
+recalibration alone could be separated from gains due to new information.
+
+For paired 95\% intervals, we resampled whole games 5,000 times and recomputed
+shot-weighted log-loss differences on the same shots for each model, so that
+correlation among shots in a game is preserved. We reported full-cohort and
+hockeyR-matched comparisons separately. Shot categories (strength state,
+rebounds, shot type, and distance) were examined with their sample sizes, and
+intervals were computed only for categories with at least 20 games, 20 goals,
+and 20 non-goals. To estimate each input's contribution, we refit stacks with
+individual inputs omitted and compared their validation log loss.
+
+\subsection{Threats to Validity}
+
+Internal validity. The 2025--26 season was used to select the stack and fit the
+hockeyR layer, and the initial baseline grids were also chosen on it, so
+2025--26 results are optimistic. Repeated searches on the same development folds
+can also favor candidates that benefit from sampling
+variation~\cite{cawley2010overfitting}; about 38 kernel SVM settings, for
+example, were compared on the same folds. The promotion rule and the single
+scoring of the locked 2026--27 holdout limit both effects. Leakage was
+controlled with an explicit feature list, the shot-time availability rule, and
+unit tests that check identifiers and post-shot fields are excluded from model
+inputs.
+
+Construct validity. Labels and features come from scorer-recorded play-by-play
+data, so shot coordinates are approximate, and MoneyPuck's rush flag is
+unreliable (marking only 0.06--0.19\% of shots). Public shot-event data contain
+little direct information about passing, screens, goaltender position, or
+defensive pressure, which limits what any model can learn. LightGBM used
+additional inputs, so differences between it and the other learners are not
+purely algorithmic.
+
+External validity. All data come from one league and one provider and cover
+regular-season play only. The holdout covers only the first 384 games of
+2026--27, and early-season scoring may differ from later in the season.
+MoneyPuck's published model was trained on our development and validation
+seasons, so it can be compared fairly only on the holdout. hockeyR predictions
+were available for 97.5\% of shots, and unmatched shots used fallback
+predictions.
+
+Conclusion validity. Differences among the strongest models are small, on the
+order of 0.0003 in log loss, so conclusions rest on paired whole-game intervals
+rather than point estimates. Many comparisons were made, so subgroup results
+are treated as exploratory, and categories that fail the minimum-count rule are
+not interpreted.
 
 \subsection{Implementation and Reproducibility}
-\textit{Describe the software, key implementation choices, and steps needed
-to reproduce the experiments.}
+
+All models were implemented in Python using scikit-learn, XGBoost, and LightGBM
+4.6.0~\cite{chen2016xgboost,ke2017lightgbm}. Shared code handles data
+preparation, fold assignment, and evaluation, with unit tests for the
+cross-validation folds, model fitting, random search plans, training budgets,
+and metric calculations. Each run writes a manifest recording its settings,
+random seeds, split identifiers, and SHA-256 checksums of the source data, and
+the final holdout comparison can be reproduced with a single command from the
+frozen snapshot. Raw data and per-shot predictions are not redistributed, in
+keeping with MoneyPuck's terms of use~\cite{moneypuck-data}.

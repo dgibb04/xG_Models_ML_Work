@@ -6,9 +6,13 @@
 the final model recipe. Include the relevant metrics and uncertainty.}
 
 \subsection{Final Holdout Performance}
-\textit{Report the locked models' 2026--27 holdout performance. Use the
-paired comparisons to quantify differences and avoid claims beyond the
-evidence.}
+On the 31,836-shot 2026--27 holdout, the context-aware stack had a log loss
+of 0.218525, compared with 0.218861 for standalone LightGBM and 0.218871 for
+the global stack. Paired game-bootstrap estimates from the locked
+predictions gave differences of $-0.000337$ against LightGBM (95\% CI
+$[-0.000596,-0.000069]$) and $-0.000347$ against the global stack (95\% CI
+$[-0.000549,-0.000136]$). Both comparisons support H1 on this holdout.
+The improvement was small, about 0.15--0.16\% in relative log loss.
 
 \subsection{Model Contributions and Subgroups}
 \textit{Present the omission results and contribution figure. Treat subgroup
