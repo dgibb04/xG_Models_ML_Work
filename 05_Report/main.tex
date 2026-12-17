@@ -1,0 +1,76 @@
+\documentclass[conference]{IEEEtran}
+
+\usepackage{cite}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\PassOptionsToPackage{hyphens}{url}
+\usepackage[hidelinks]{hyperref}
+
+\graphicspath{{figures/}{../03_Results/figures/}}
+
+\title{Comparing NHL Expected Goals Models}
+
+\author{
+  \IEEEauthorblockN{Gibb, David}
+  \IEEEauthorblockA{
+    Master of Data Analytics (MDA)\\
+    Departments of Computer Science\\
+    and Statistical and Actuarial Sciences\\
+    Western University\\
+    London, Ontario, Canada\\
+    \href{mailto:dgibb3@uwo.ca}{dgibb3@uwo.ca}
+  }
+  \and
+  \IEEEauthorblockN{Patel, Diya}
+  \IEEEauthorblockA{
+    Master of Data Analytics (MDA)\\
+    Departments of Computer Science\\
+    and Statistical and Actuarial Sciences\\
+    Western University\\
+    London, Ontario, Canada\\
+    \href{mailto:dpate524@uwo.ca}{dpate524@uwo.ca}
+  }
+}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Expected goals (xG) models estimate the probability that a shot becomes a goal
+and are widely used to evaluate NHL players and teams. We compare eight models
+under a common evaluation protocol: logistic regression, random forest,
+XGBoost, LightGBM, a multilayer perceptron, and linear, polynomial, and RBF
+support vector machines (SVMs). We also evaluate global and context-aware
+stacks and blends with two public models, MoneyPuck and hockeyR. Using 368,148
+eligible unblocked shot attempts from MoneyPuck, we used game-grouped
+cross-validation on the 2023--24 and 2024--25 seasons for model development,
+2025--26 for model selection, and a locked 2026--27 snapshot for final
+evaluation. Log loss was the primary metric, and we also assessed
+discrimination and calibration. On the holdout, the context-aware stack,
+whose weights vary with shot situation, had the lowest log loss among
+internal models (0.2185, ROC AUC 0.788). It edged out the global stack and
+all standalone models and scored lower than published MoneyPuck xG (0.2223).
+Blending with MoneyPuck increased log loss, and the small gain from adding
+hockeyR was inconclusive relative to recalibrating the internal stack alone.
+Gradient-boosted trees led the standalone models. Both kernel SVMs slightly
+improved on logistic regression, and a single XGBoost model outperformed
+strength-specific XGBoost models in development. The observed gains from
+context-aware stacking were modest. Future work should test whether pre-shot
+puck and player tracking improves predictions on a new holdout.
+\end{abstract}
+
+\begin{IEEEkeywords}
+expected goals, ice hockey, machine learning, model stacking
+\end{IEEEkeywords}
+
+\input{sections/01_introduction}
+\input{sections/02_background}
+\input{sections/03_methods}
+\input{sections/04_results}
+\input{sections/05_discussion}
+\input{sections/06_conclusion}
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}
