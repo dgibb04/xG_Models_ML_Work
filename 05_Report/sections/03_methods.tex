@@ -87,7 +87,7 @@ Goals are rare in hockey on a per shot attempt basis: 6.7--7.2\% of eligible att
 (Table~\ref{tab:methods-cohorts}). A model that always predicts the base rate
 is therefore a strong naive reference, and accuracy is uninformative, so we
 kept the natural class balance and evaluated probabilities directly, for easier interpretability. Goal rates
-have also shown to vary depending ongame state (Table~\ref{tab:methods-situations}): power-play
+have also shown to vary depending on game state (Table~\ref{tab:methods-situations}): power-play
 attempts scored about 50\% more often than those at even-strength, rebounds at
 nearly double the overall rate, and overtime attempts at roughly double the rate
 of regulation attempts. These differences motivated the game-state features and
@@ -211,7 +211,7 @@ stopped before completing five folds. Based on the completed runs, we
 scaled continuous features only and used balanced class weights for both
 kernels.
 
-Platt calibration was usedto convert SVM scores into goal probabilities.
+Platt calibration was used to convert SVM scores into goal probabilities.
 Each calibration fit used 5,000 shots from games held apart from both
 model fitting and assessment. Exact kernel fitting time grows at least
 quadratically with the number of shots~\cite{sklearn-svc}. To keep the
