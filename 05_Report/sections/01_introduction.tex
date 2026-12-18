@@ -39,23 +39,23 @@ cross-validation for development, the 2025--26 season for model selection, and
 a frozen 2026--27 snapshot for final evaluation after locking the model
 configurations.
 
-The context-aware stack had the lowest observed holdout log loss among our
-internal models (0.2185), edging out the global stack and the strongest
-standalone model. Published MoneyPuck xG scored 0.2223. Blending MoneyPuck
-with the internal stack increased log loss, and the small gain from adding
-hockeyR was inconclusive relative to recalibrating the internal stack alone.
-Gradient-boosted trees led the standalone models. In development, a single
-XGBoost model outperformed separate XGBoost models fit by strength state.
+On the 2026--27 holdout, the context-aware stack had lower log loss (0.2185)
+than both the global stack and LightGBM, the strongest standalone model.
+Published MoneyPuck xG scored 0.2223 on the same shots. Adding MoneyPuck
+to the internal stack increased log loss. The gain from adding hockeyR
+relative to recalibrating the internal stack alone was inconclusive.
 
-The study contributes a reproducible protocol with log loss as the primary
-metric and calibration assessed separately, a comparison that includes
-kernel SVMs, a stack that varies model weights by shot situation, and a
-later-season comparison with public benchmarks. The results illustrate how
-models can contribute differently across shot situations. The strength-state
-experiment suggests a benefit from pooling data when some situations have
-fewer examples. For practitioners, the holdout results show that an in-house
-ensemble can improve on a public benchmark and that the value of blending
-depends on the public predictor and how it is combined.
+The study contributes a reproducible comparison of eight learners, including
+kernel SVMs, with log loss as the primary metric and separate calibration
+diagnostics to go along with AUC/ROC. It evaluates shot-specific model weights on a later-season
+holdout and uses exploratory analyses on 2025--26 to examine model
+contributions. For example, omitting the RBF SVM from the context-aware
+stack increased log loss on rebounds. In the strength-state experiment, a
+single pooled XGBoost model achieved lower log loss than separate
+strength-state models in all five development folds. For practitioners, the
+public-model comparisons show how to test a blend against the internal
+model and, when the blend also recalibrates predictions, a
+recalibration-only control.
 
 Section~\ref{sec:background} reviews related work.
 Section~\ref{sec:methods} describes the data, models, and evaluation protocol.
